@@ -1,38 +1,996 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Web Dakwah Islam</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>HabitKu — Pelacak Kebiasaan Modern</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Supabase JS CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
 </head>
-<body>
-  <header>
-    <h1>🌙 Dakwah Sunnah</h1>
-    <nav>
-      <a href="index.html">Beranda</a>
-      <a href="artikel.html">Artikel</a>
-      <a href="tentang.html">Tentang</a>
-      <a href="kontak.html">Kontak</a>
-    </nav>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased min-h-screen transition-colors duration-200">
+
+  <!-- Navbar / Header -->
+  <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm shadow-indigo-500/30">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight leading-none">HabitKu</h1>
+          <p id="modeBadge" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+            Mode Lokal
+          </p>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2">
+        <!-- Theme Toggle -->
+        <button id="themeToggleBtn" type="button" aria-label="Ubah Tema" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg id="sunIcon" class="w-5 h-5 hidden dark:block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg id="moonIcon" class="w-5 h-5 block dark:hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+
+        <!-- Settings Button -->
+        <button id="openSettingsBtn" type="button" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-2 text-sm font-medium">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span class="hidden sm:inline">Pengaturan</span>
+        </button>
+
+        <!-- Add Habit Button -->
+        <button id="openAddModalBtn" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm shadow-indigo-500/25 transition flex items-center gap-1.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Tambah Habit</span>
+        </button>
+      </div>
+    </div>
   </header>
 
-  <section class="hero">
-    <h2>Menebar Cahaya Ilmu & Hikmah</h2>
-    <p>Temukan nasihat, kajian, dan inspirasi islami setiap hari.</p>
-  </section>
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+    
+    <!-- Date & Greeting Banner -->
+    <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Ringkasan Hari Ini</h2>
+        <p id="todayDateText" class="text-sm text-slate-500 dark:text-slate-400 mt-1"></p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="filterAllBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">Semua</button>
+        <button id="filterPendingBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Belum Selesai</button>
+      </div>
+    </section>
 
-  <section class="artikel">
-    <h3>Artikel Terbaru</h3>
-    <article>
-      <h4>Keutamaan Dzikir di Waktu Sibuk</h4>
-      <p>Dzikir adalah santapan ruh yang membuat hati tenang...</p>
-      <a href="#">Baca selengkapnya</a>
-    </article>
-  </section>
+    <!-- Stats Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Penyelesaian Hari Ini</p>
+        <div class="mt-2 flex items-baseline justify-between">
+          <p id="statTodayPercent" class="text-2xl sm:text-3xl font-bold text-indigo-600 dark:text-indigo-400">0%</p>
+          <span id="statTodayCount" class="text-xs font-medium text-slate-500 dark:text-slate-400">0/0</span>
+        </div>
+        <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full mt-3 overflow-hidden">
+          <div id="statTodayBar" class="bg-indigo-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
 
-  <footer>
-    <p>© 2025 Dakwah Sunnah | “Man yuridillahu bihi khairan yufaqqihhu fiddin.”</p>
-  </footer>
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Total Habit Aktif</p>
+        <p id="statTotalHabits" class="text-2xl sm:text-3xl font-bold mt-2">0</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Konsistensi adalah kunci</p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Streak Terbaik Saat Ini</p>
+        <div class="mt-2 flex items-baseline gap-1.5">
+          <p id="statTopStreak" class="text-2xl sm:text-3xl font-bold text-amber-500">0</p>
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">hari</span>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Pertahankan ritmemu!</p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Rata-rata 7 Hari</p>
+        <p id="statWeeklyPercent" class="text-2xl sm:text-3xl font-bold text-emerald-600 dark:text-emerald-400 mt-2">0%</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Performa minggu ini</p>
+      </div>
+    </section>
+
+    <!-- View Tabs (Checklist Hari Ini & Kalender Mingguan) -->
+    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+      <div class="border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 pt-4 flex items-center justify-between flex-wrap gap-3">
+        <div class="flex gap-6">
+          <button id="tabChecklist" class="pb-3.5 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 transition">
+            Checklist Hari Ini
+          </button>
+          <button id="tabWeekly" class="pb-3.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition">
+            Grid Mingguan (7 Hari)
+          </button>
+        </div>
+      </div>
+
+      <!-- Checklist Container -->
+      <div id="checklistView" class="p-4 sm:p-6 space-y-3">
+        <!-- Diisi oleh JavaScript -->
+      </div>
+
+      <!-- Weekly Grid Container -->
+      <div id="weeklyView" class="hidden p-4 sm:p-6 overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[600px]">
+          <thead>
+            <tr id="weeklyTableHeader" class="border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400">
+              <!-- Diisi oleh JavaScript -->
+            </tr>
+          </thead>
+          <tbody id="weeklyTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/70">
+            <!-- Diisi oleh JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal Tambah / Edit Habit -->
+  <div id="habitModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md shadow-xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 id="habitModalTitle" class="text-lg font-bold">Tambah Habit Baru</h3>
+        <button id="closeHabitModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="habitForm" class="p-6 space-y-4">
+        <input type="hidden" id="habitIdInput" />
+        
+        <div>
+          <label for="habitNameInput" class="block text-sm font-medium mb-1.5">Nama Habit</label>
+          <input id="habitNameInput" type="text" required placeholder="Contoh: Minum 2L Air, Baca Buku 20 Menit" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="habitCategoryInput" class="block text-sm font-medium mb-1.5">Kategori</label>
+            <select id="habitCategoryInput" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+              <option value="Kesehatan">Kesehatan</option>
+              <option value="Produktivitas">Produktivitas</option>
+              <option value="Belajar">Belajar</option>
+              <option value="Keuangan">Keuangan</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div>
+            <label for="habitTargetInput" class="block text-sm font-medium mb-1.5">Target</label>
+            <select id="habitTargetInput" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+              <option value="daily">Harian (7x/minggu)</option>
+              <option value="5">Mingguan (5x/minggu)</option>
+              <option value="3">Mingguan (3x/minggu)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-2">Warna Aksen</label>
+          <div id="colorPicker" class="flex items-center gap-2.5">
+            <button type="button" data-color="indigo" class="color-btn w-8 h-8 rounded-full bg-indigo-500 ring-2 ring-offset-2 ring-indigo-500 dark:ring-offset-slate-900"></button>
+            <button type="button" data-color="emerald" class="color-btn w-8 h-8 rounded-full bg-emerald-500"></button>
+            <button type="button" data-color="amber" class="color-btn w-8 h-8 rounded-full bg-amber-500"></button>
+            <button type="button" data-color="rose" class="color-btn w-8 h-8 rounded-full bg-rose-500"></button>
+            <button type="button" data-color="sky" class="color-btn w-8 h-8 rounded-full bg-sky-500"></button>
+            <button type="button" data-color="violet" class="color-btn w-8 h-8 rounded-full bg-violet-500"></button>
+          </div>
+          <input type="hidden" id="habitColorInput" value="indigo" />
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2.5">
+          <button id="cancelHabitBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">Simpan Habit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Pengaturan & Integrasi Supabase -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-lg shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-lg font-bold">Pengaturan & Sinkronisasi</h3>
+        <button id="closeSettingsBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 overflow-y-auto">
+        <!-- Switch Mode -->
+        <div class="flex items-center justify-between p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+          <div>
+            <p class="text-sm font-semibold">Mode Penyimpanan</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Pilih antara penyimpanan lokal browser atau Supabase Cloud.</p>
+          </div>
+          <div class="flex items-center bg-slate-200 dark:bg-slate-800 p-1 rounded-xl">
+            <button id="btnModeLocal" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">Lokal</button>
+            <button id="btnModeSupabase" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">Supabase</button>
+          </div>
+        </div>
+
+        <!-- Supabase Credentials -->
+        <div id="supabaseConfigSection" class="space-y-3">
+          <div>
+            <label for="supabaseUrlInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">SUPABASE_URL</label>
+            <input id="supabaseUrlInput" type="url" placeholder="https://xyzcompany.supabase.co" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
+          <div>
+            <label for="supabaseKeyInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">SUPABASE_ANON_KEY</label>
+            <input id="supabaseKeyInput" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <button id="saveSupabaseBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">Simpan & Uji Koneksi</button>
+            <button id="syncNowBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">Tarik Data Supabase</button>
+          </div>
+        </div>
+
+        <!-- SQL Schema Helper -->
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-semibold text-slate-700 dark:text-slate-300">Skema SQL Tabel Supabase</p>
+            <button id="copySqlBtn" type="button" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Salin SQL</button>
+          </div>
+          <pre id="sqlSchemaCode" class="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400 overflow-x-auto bg-white dark:bg-slate-900 p-3 rounded-lg border border-slate-200 dark:border-slate-800">CREATE TABLE habits (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  category TEXT NOT NULL,
+  color TEXT NOT NULL,
+  target TEXT NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE habit_logs (
+  id TEXT PRIMARY KEY,
+  habit_id TEXT REFERENCES habits(id) ON DELETE CASCADE,
+  log_date DATE NOT NULL
+);</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Hapus -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-sm p-6 shadow-xl space-y-4">
+      <h3 class="text-lg font-bold">Hapus Habit?</h3>
+      <p class="text-sm text-slate-500 dark:text-slate-400">Semua riwayat penyelesaian dan streak untuk habit ini akan dihapus permanen.</p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="cancelDeleteBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Batal</button>
+        <button id="confirmDeleteBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-medium shadow-lg transition-all">
+    <span id="toastMessage"></span>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. KONSTANTA & STATE APLIKASI
+    // ==========================================
+    const STORAGE_KEYS = {
+      HABITS: 'habitku_habits_v1',
+      LOGS: 'habitku_logs_v1',
+      SETTINGS: 'habitku_settings_v1',
+      THEME: 'habitku_theme_v1'
+    };
+
+    const COLOR_MAP = {
+      indigo: { bg: 'bg-indigo-500', soft: 'bg-indigo-50 dark:bg-indigo-950/40', text: 'text-indigo-600 dark:text-indigo-400', border: 'border-indigo-200 dark:border-indigo-800' },
+      emerald: { bg: 'bg-emerald-500', soft: 'bg-emerald-50 dark:bg-emerald-950/40', text: 'text-emerald-600 dark:text-emerald-400', border: 'border-emerald-200 dark:border-emerald-800' },
+      amber: { bg: 'bg-amber-500', soft: 'bg-amber-50 dark:bg-amber-950/40', text: 'text-amber-600 dark:text-amber-400', border: 'border-amber-200 dark:border-amber-800' },
+      rose: { bg: 'bg-rose-500', soft: 'bg-rose-50 dark:bg-rose-950/40', text: 'text-rose-600 dark:text-rose-400', border: 'border-rose-200 dark:border-rose-800' },
+      sky: { bg: 'bg-sky-500', soft: 'bg-sky-50 dark:bg-sky-950/40', text: 'text-sky-600 dark:text-sky-400', border: 'border-sky-200 dark:border-sky-800' },
+      violet: { bg: 'bg-violet-500', soft: 'bg-violet-50 dark:bg-violet-950/40', text: 'text-violet-600 dark:text-violet-400', border: 'border-violet-200 dark:border-violet-800' }
+    };
+
+    let state = {
+      habits: [],
+      logs: {}, // Format: { "habitId": ["YYYY-MM-DD", ...] }
+      settings: {
+        mode: 'local', // 'local' | 'supabase'
+        supabaseUrl: '',
+        supabaseKey: ''
+      },
+      activeTab: 'checklist', // 'checklist' | 'weekly'
+      filter: 'all', // 'all' | 'pending'
+      deleteTargetId: null,
+      supabaseClient: null
+    };
+
+    // ==========================================
+    // 2. UTILITAS TANGGAL & HELPER
+    // ==========================================
+    function getTodayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset() * 60000;
+      return new Date(now.getTime() - offset).toISOString().split('T')[0];
+    }
+
+    function getLast7Days() {
+      const days = [];
+      const dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const offset = d.getTimezoneOffset() * 60000;
+        const iso = new Date(d.getTime() - offset).toISOString().split('T')[0];
+        days.push({
+          iso,
+          label: dayNames[d.getDay()],
+          dateNum: d.getDate(),
+          isToday: i === 0
+        });
+      }
+      return days;
+    }
+
+    function formatTodayIndonesian() {
+      return new Date().toLocaleDateString('id-ID', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3000);
+    }
+
+    // ==========================================
+    // 3. PERHITUNGAN STREAK
+    // ==========================================
+    function calculateStreaks(habitId) {
+      const dates = (state.logs[habitId] || []).slice().sort();
+      if (dates.length === 0) return { current: 0, best: 0 };
+
+      const dateSet = new Set(dates);
+      const today = getTodayISO();
+      
+      // Hitung Current Streak
+      let current = 0;
+      let checkDate = new Date();
+      
+      // Jika hari ini belum dicentang, cek mulai dari kemarin
+      if (!dateSet.has(today)) {
+        checkDate.setDate(checkDate.getDate() - 1);
+      }
+
+      while (true) {
+        const offset = checkDate.getTimezoneOffset() * 60000;
+        const iso = new Date(checkDate.getTime() - offset).toISOString().split('T')[0];
+        if (dateSet.has(iso)) {
+          current++;
+          checkDate.setDate(checkDate.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+
+      // Hitung Best Streak
+      let best = 0;
+      let temp = 0;
+      let prevDate = null;
+
+      for (const iso of dates) {
+        const currDate = new Date(iso + 'T00:00:00');
+        if (prevDate) {
+          const diffDays = Math.round((currDate - prevDate) / (1000 * 60 * 60 * 24));
+          if (diffDays === 1) {
+            temp++;
+          } else {
+            temp = 1;
+          }
+        } else {
+          temp = 1;
+        }
+        if (temp > best) best = temp;
+        prevDate = currDate;
+      }
+
+      return { current, best };
+    }
+
+    // ==========================================
+    // 4. PENYIMPANAN DATA (LOCALSTORAGE & SUPABASE)
+    // ==========================================
+    function saveToLocal() {
+      localStorage.setItem(STORAGE_KEYS.HABITS, JSON.stringify(state.habits));
+      localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(state.logs));
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
+    }
+
+    function loadFromLocal() {
+      try {
+        const savedHabits = localStorage.getItem(STORAGE_KEYS.HABITS);
+        const savedLogs = localStorage.getItem(STORAGE_KEYS.LOGS);
+        const savedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+
+        if (savedSettings) {
+          state.settings = { ...state.settings, ...JSON.parse(savedSettings) };
+        }
+
+        if (savedHabits) {
+          state.habits = JSON.parse(savedHabits);
+          state.logs = savedLogs ? JSON.parse(savedLogs) : {};
+        } else {
+          // Seed data awal agar langsung terlihat menarik
+          const today = getTodayISO();
+          state.habits = [
+            { id: 'h1', name: 'Minum 2 Liter Air', category: 'Kesehatan', color: 'sky', target: 'daily' },
+            { id: 'h2', name: 'Membaca Buku 20 Menit', category: 'Belajar', color: 'indigo', target: 'daily' },
+            { id: 'h3', name: 'Olahraga / Jalan Pagi', category: 'Kesehatan', color: 'emerald', target: '5' }
+          ];
+          state.logs = {
+            h1: [today],
+            h2: [],
+            h3: []
+          };
+          saveToLocal();
+        }
+      } catch (err) {
+        console.error('Gagal memuat data lokal:', err);
+      }
+    }
+
+    function initSupabaseClient() {
+      if (state.settings.supabaseUrl && state.settings.supabaseKey && window.supabase) {
+        try {
+          state.supabaseClient = window.supabase.createClient(
+            state.settings.supabaseUrl,
+            state.settings.supabaseKey
+          );
+          return true;
+        } catch (err) {
+          console.error('Supabase init error:', err);
+          return false;
+        }
+      }
+      state.supabaseClient = null;
+      return false;
+    }
+
+    async function syncFromSupabase() {
+      if (!state.supabaseClient) {
+        showToast('Konfigurasi Supabase belum lengkap');
+        return;
+      }
+      try {
+        const { data: habitsData, error: hErr } = await state.supabaseClient.from('habits').select('*').order('created_at', { ascending: true });
+        if (hErr) throw hErr;
+
+        const { data: logsData, error: lErr } = await state.supabaseClient.from('habit_logs').select('*');
+        if (lErr) throw lErr;
+
+        state.habits = habitsData || [];
+        const newLogs = {};
+        (logsData || []).forEach(log => {
+          if (!newLogs[log.habit_id]) newLogs[log.habit_id] = [];
+          if (!newLogs[log.habit_id].includes(log.log_date)) {
+            newLogs[log.habit_id].push(log.log_date);
+          }
+        });
+        state.logs = newLogs;
+        saveToLocal();
+        renderAll();
+        showToast('Data berhasil disinkronkan dari Supabase');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal sinkronisasi: ' + (err.message || 'Cek koneksi/tabel'));
+      }
+    }
+
+    async function pushHabitToSupabase(habit) {
+      if (state.settings.mode !== 'supabase' || !state.supabaseClient) return;
+      const { error } = await state.supabaseClient.from('habits').upsert({
+        id: habit.id,
+        name: habit.name,
+        category: habit.category,
+        color: habit.color,
+        target: habit.target
+      });
+      if (error) console.error('Supabase upsert habit error:', error);
+    }
+
+    async function deleteHabitFromSupabase(habitId) {
+      if (state.settings.mode !== 'supabase' || !state.supabaseClient) return;
+      const { error } = await state.supabaseClient.from('habits').delete().eq('id', habitId);
+      if (error) console.error('Supabase delete habit error:', error);
+    }
+
+    async function toggleLogInSupabase(habitId, dateIso, isCompleted) {
+      if (state.settings.mode !== 'supabase' || !state.supabaseClient) return;
+      const logId = `${habitId}_${dateIso}`;
+      if (isCompleted) {
+        await state.supabaseClient.from('habit_logs').upsert({
+          id: logId,
+          habit_id: habitId,
+          log_date: dateIso
+        });
+      } else {
+        await state.supabaseClient.from('habit_logs').delete().eq('id', logId);
+      }
+    }
+
+    // ==========================================
+    // 5. OPERASI CRUD HABIT & TOGGLE
+    // ==========================================
+    async function toggleHabitLog(habitId, dateIso) {
+      if (!state.logs[habitId]) state.logs[habitId] = [];
+      const idx = state.logs[habitId].indexOf(dateIso);
+      let isCompleted = false;
+
+      if (idx > -1) {
+        state.logs[habitId].splice(idx, 1);
+        isCompleted = false;
+      } else {
+        state.logs[habitId].push(dateIso);
+        isCompleted = true;
+      }
+
+      saveToLocal();
+      renderAll();
+      await toggleLogInSupabase(habitId, dateIso, isCompleted);
+    }
+
+    async function saveHabit(e) {
+      e.preventDefault();
+      const id = document.getElementById('habitIdInput').value;
+      const name = document.getElementById('habitNameInput').value.trim();
+      const category = document.getElementById('habitCategoryInput').value;
+      const target = document.getElementById('habitTargetInput').value;
+      const color = document.getElementById('habitColorInput').value;
+
+      if (!name) return;
+
+      let savedHabit;
+      if (id) {
+        const index = state.habits.findIndex(h => h.id === id);
+        if (index > -1) {
+          state.habits[index] = { ...state.habits[index], name, category, target, color };
+          savedHabit = state.habits[index];
+        }
+        showToast('Habit berhasil diperbarui');
+      } else {
+        savedHabit = {
+          id: 'h_' + Date.now(),
+          name,
+          category,
+          target,
+          color
+        };
+        state.habits.push(savedHabit);
+        state.logs[savedHabit.id] = [];
+        showToast('Habit baru ditambahkan');
+      }
+
+      saveToLocal();
+      closeHabitModal();
+      renderAll();
+      await pushHabitToSupabase(savedHabit);
+    }
+
+    async function confirmDeleteHabit() {
+      const id = state.deleteTargetId;
+      if (!id) return;
+
+      state.habits = state.habits.filter(h => h.id !== id);
+      delete state.logs[id];
+      saveToLocal();
+      closeConfirmModal();
+      renderAll();
+      showToast('Habit dihapus');
+      await deleteHabitFromSupabase(id);
+    }
+
+    // ==========================================
+    // 6. RENDER UI
+    // ==========================================
+    function renderStats() {
+      const today = getTodayISO();
+      const total = state.habits.length;
+      let completedToday = 0;
+      let topStreak = 0;
+
+      state.habits.forEach(h => {
+        const logs = state.logs[h.id] || [];
+        if (logs.includes(today)) completedToday++;
+        const { current } = calculateStreaks(h.id);
+        if (current > topStreak) topStreak = current;
+      });
+
+      const todayPercent = total > 0 ? Math.round((completedToday / total) * 100) : 0;
+
+      // Rata-rata 7 hari terakhir
+      const last7 = getLast7Days();
+      let totalPossible = total * 7;
+      let totalDone7 = 0;
+      state.habits.forEach(h => {
+        const logs = state.logs[h.id] || [];
+        last7.forEach(d => {
+          if (logs.includes(d.iso)) totalDone7++;
+        });
+      });
+      const weeklyPercent = totalPossible > 0 ? Math.round((totalDone7 / totalPossible) * 100) : 0;
+
+      document.getElementById('statTodayPercent').textContent = `${todayPercent}%`;
+      document.getElementById('statTodayCount').textContent = `${completedToday}/${total}`;
+      document.getElementById('statTodayBar').style.width = `${todayPercent}%`;
+      document.getElementById('statTotalHabits').textContent = total;
+      document.getElementById('statTopStreak').textContent = topStreak;
+      document.getElementById('statWeeklyPercent').textContent = `${weeklyPercent}%`;
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById('checklistView');
+      const today = getTodayISO();
+
+      let filtered = state.habits;
+      if (state.filter === 'pending') {
+        filtered = state.habits.filter(h => !(state.logs[h.id] || []).includes(today));
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 px-4">
+            <p class="text-slate-500 dark:text-slate-400 text-sm">
+              ${state.habits.length === 0 ? 'Belum ada habit. Klik "Tambah Habit" untuk memulai!' : 'Semua habit hari ini sudah selesai! Kerja bagus 🎉'}
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(h => {
+        const isDone = (state.logs[h.id] || []).includes(today);
+        const { current, best } = calculateStreaks(h.id);
+        const c = COLOR_MAP[h.color] || COLOR_MAP.indigo;
+        const targetText = h.target === 'daily' ? 'Harian' : `${h.target}x/minggu`;
+
+        return `
+          <div class="group flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border ${isDone ? 'bg-slate-50/80 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'} transition">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <button onclick="toggleHabitLog('${h.id}', '${today}')" type="button" aria-label="Tandai Selesai"
+                class="w-7 h-7 rounded-xl flex-shrink-0 flex items-center justify-center border-2 transition-all ${isDone ? `${c.bg} border-transparent text-white scale-105` : 'border-slate-300 dark:border-slate-700 hover:border-indigo-500'}">
+                ${isDone ? `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>` : ''}
+              </button>
+
+              <div class="min-w-0">
+                <p class="font-semibold text-sm sm:text-base truncate ${isDone ? 'line-through text-slate-400 dark:text-slate-500' : ''}">${h.name}</p>
+                <div class="flex flex-wrap items-center gap-2 mt-1">
+                  <span class="text-[11px] font-medium px-2 py-0.5 rounded-md ${c.soft} ${c.text}">${h.category}</span>
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400">${targetText}</span>
+                  <span class="text-[11px] font-medium text-amber-600 dark:text-amber-400 flex items-center gap-0.5">
+                    🔥 ${current} hari <span class="text-slate-400 dark:text-slate-500 font-normal">(Terbaik: ${best})</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1 flex-shrink-0">
+              <button onclick="openEditModal('${h.id}')" type="button" title="Edit" class="p-2 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+              </button>
+              <button onclick="openConfirmModal('${h.id}')" type="button" title="Hapus" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderWeeklyGrid() {
+      const days = getLast7Days();
+      const headerEl = document.getElementById('weeklyTableHeader');
+      const bodyEl = document.getElementById('weeklyTableBody');
+
+      headerEl.innerHTML = `
+        <th class="py-3 pr-4">Habit</th>
+        ${days.map(d => `
+          <th class="py-3 px-2 text-center">
+            <div class="${d.isToday ? 'text-indigo-600 dark:text-indigo-400 font-bold' : ''}">${d.label}</div>
+            <div class="text-[11px] font-normal text-slate-400">${d.dateNum}</div>
+          </th>
+        `).join('')}
+        <th class="py-3 pl-4 text-right">Streak</th>
+      `;
+
+      if (state.habits.length === 0) {
+        bodyEl.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-sm text-slate-500">Belum ada habit untuk ditampilkan.</td></tr>`;
+        return;
+      }
+
+      bodyEl.innerHTML = state.habits.map(h => {
+        const logs = state.logs[h.id] || [];
+        const c = COLOR_MAP[h.color] || COLOR_MAP.indigo;
+        const { current } = calculateStreaks(h.id);
+
+        return `
+          <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition">
+            <td class="py-3.5 pr-4">
+              <p class="font-semibold text-sm">${h.name}</p>
+              <span class="text-[11px] ${c.text}">${h.category}</span>
+            </td>
+            ${days.map(d => {
+              const done = logs.includes(d.iso);
+              return `
+                <td class="py-3.5 px-2 text-center">
+                  <button onclick="toggleHabitLog('${h.id}', '${d.iso}')" type="button"
+                    class="w-7 h-7 mx-auto rounded-lg flex items-center justify-center transition ${done ? `${c.bg} text-white shadow-sm` : 'bg-slate-100 dark:bg-slate-800 text-transparent hover:bg-slate-200 dark:hover:bg-slate-700'}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                  </button>
+                </td>
+              `;
+            }).join('')}
+            <td class="py-3.5 pl-4 text-right font-semibold text-sm text-amber-500">
+              🔥 ${current}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateModeUI() {
+      const badge = document.getElementById('modeBadge');
+      const btnLocal = document.getElementById('btnModeLocal');
+      const btnSupa = document.getElementById('btnModeSupabase');
+
+      if (state.settings.mode === 'supabase') {
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-500 inline-block"></span> Mode Supabase`;
+        btnSupa.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm transition';
+        btnLocal.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 transition';
+      } else {
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Mode Lokal`;
+        btnLocal.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition';
+        btnSupa.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 transition';
+      }
+    }
+
+    function renderAll() {
+      renderStats();
+      renderChecklist();
+      renderWeeklyGrid();
+      updateModeUI();
+    }
+
+    // ==========================================
+    // 7. MODAL & EVENT LISTENERS
+    // ==========================================
+    function openHabitModal() {
+      document.getElementById('habitModalTitle').textContent = 'Tambah Habit Baru';
+      document.getElementById('habitForm').reset();
+      document.getElementById('habitIdInput').value = '';
+      selectColor('indigo');
+      const modal = document.getElementById('habitModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openEditModal(id) {
+      const habit = state.habits.find(h => h.id === id);
+      if (!habit) return;
+      document.getElementById('habitModalTitle').textContent = 'Edit Habit';
+      document.getElementById('habitIdInput').value = habit.id;
+      document.getElementById('habitNameInput').value = habit.name;
+      document.getElementById('habitCategoryInput').value = habit.category;
+      document.getElementById('habitTargetInput').value = habit.target;
+      selectColor(habit.color);
+      const modal = document.getElementById('habitModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeHabitModal() {
+      const modal = document.getElementById('habitModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openConfirmModal(id) {
+      state.deleteTargetId = id;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      state.deleteTargetId = null;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function selectColor(color) {
+      document.getElementById('habitColorInput').value = color;
+      document.querySelectorAll('.color-btn').forEach(btn => {
+        if (btn.dataset.color === color) {
+          btn.classList.add('ring-2', 'ring-offset-2', 'dark:ring-offset-slate-900', `ring-${color}-500`);
+        } else {
+          btn.classList.remove('ring-2', 'ring-offset-2', 'dark:ring-offset-slate-900', 'ring-indigo-500', 'ring-emerald-500', 'ring-amber-500', 'ring-rose-500', 'ring-sky-500', 'ring-violet-500');
+        }
+      });
+    }
+
+    // ==========================================
+    // 8. INISIALISASI APLIKASI
+    // ==========================================
+    document.addEventListener('DOMContentLoaded', () => {
+      // Tema
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+
+      document.getElementById('todayDateText').textContent = formatTodayIndonesian();
+      loadFromLocal();
+      initSupabaseClient();
+      renderAll();
+
+      // Theme Toggle
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+      });
+
+      // Tabs
+      document.getElementById('tabChecklist').addEventListener('click', () => {
+        state.activeTab = 'checklist';
+        document.getElementById('checklistView').classList.remove('hidden');
+        document.getElementById('weeklyView').classList.add('hidden');
+        document.getElementById('tabChecklist').classList.add('border-indigo-600', 'text-indigo-600', 'dark:text-indigo-400');
+        document.getElementById('tabChecklist').classList.remove('border-transparent', 'text-slate-500');
+        document.getElementById('tabWeekly').classList.remove('border-indigo-600', 'text-indigo-600', 'dark:text-indigo-400');
+        document.getElementById('tabWeekly').classList.add('border-transparent', 'text-slate-500');
+      });
+
+      document.getElementById('tabWeekly').addEventListener('click', () => {
+        state.activeTab = 'weekly';
+        document.getElementById('weeklyView').classList.remove('hidden');
+        document.getElementById('checklistView').classList.add('hidden');
+        document.getElementById('tabWeekly').classList.add('border-indigo-600', 'text-indigo-600', 'dark:text-indigo-400');
+        document.getElementById('tabWeekly').classList.remove('border-transparent', 'text-slate-500');
+        document.getElementById('tabChecklist').classList.remove('border-indigo-600', 'text-indigo-600', 'dark:text-indigo-400');
+        document.getElementById('tabChecklist').classList.add('border-transparent', 'text-slate-500');
+      });
+
+      // Filter
+      document.getElementById('filterAllBtn').addEventListener('click', () => {
+        state.filter = 'all';
+        document.getElementById('filterAllBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition';
+        document.getElementById('filterPendingBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+        renderChecklist();
+      });
+
+      document.getElementById('filterPendingBtn').addEventListener('click', () => {
+        state.filter = 'pending';
+        document.getElementById('filterPendingBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition';
+        document.getElementById('filterAllBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+        renderChecklist();
+      });
+
+      // Habit Modal
+      document.getElementById('openAddModalBtn').addEventListener('click', openHabitModal);
+      document.getElementById('closeHabitModalBtn').addEventListener('click', closeHabitModal);
+      document.getElementById('cancelHabitBtn').addEventListener('click', closeHabitModal);
+      document.getElementById('habitForm').addEventListener('submit', saveHabit);
+
+      document.querySelectorAll('.color-btn').forEach(btn => {
+        btn.addEventListener('click', () => selectColor(btn.dataset.color));
+      });
+
+      // Confirm Delete Modal
+      document.getElementById('cancelDeleteBtn').addEventListener('click', closeConfirmModal);
+      document.getElementById('confirmDeleteBtn').addEventListener('click', confirmDeleteHabit);
+
+      // Settings Modal
+      const settingsModal = document.getElementById('settingsModal');
+      document.getElementById('openSettingsBtn').addEventListener('click', () => {
+        document.getElementById('supabaseUrlInput').value = state.settings.supabaseUrl || '';
+        document.getElementById('supabaseKeyInput').value = state.settings.supabaseKey || '';
+        updateModeUI();
+        settingsModal.classList.remove('hidden');
+        settingsModal.classList.add('flex');
+      });
+
+      document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+        settingsModal.classList.add('hidden');
+        settingsModal.classList.remove('flex');
+      });
+
+      document.getElementById('btnModeLocal').addEventListener('click', () => {
+        state.settings.mode = 'local';
+        saveToLocal();
+        updateModeUI();
+        showToast('Beralih ke Mode Lokal');
+      });
+
+      document.getElementById('btnModeSupabase').addEventListener('click', () => {
+        state.settings.mode = 'supabase';
+        saveToLocal();
+        initSupabaseClient();
+        updateModeUI();
+        showToast('Beralih ke Mode Supabase');
+      });
+
+      document.getElementById('saveSupabaseBtn').addEventListener('click', () => {
+        state.settings.supabaseUrl = document.getElementById('supabaseUrlInput').value.trim();
+        state.settings.supabaseKey = document.getElementById('supabaseKeyInput').value.trim();
+        saveToLocal();
+        const ok = initSupabaseClient();
+        showToast(ok ? 'Konfigurasi Supabase disimpan' : 'URL atau Key tidak valid');
+      });
+
+      document.getElementById('syncNowBtn').addEventListener('click', syncFromSupabase);
+
+      // Copy SQL
+      document.getElementById('copySqlBtn').addEventListener('click', () => {
+        const sqlText = document.getElementById('sqlSchemaCode').textContent;
+        const textarea = document.createElement('textarea');
+        textarea.value = sqlText;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        showToast('Skema SQL disalin ke clipboard');
+      });
+    });
+  </script>
 </body>
 </html>
