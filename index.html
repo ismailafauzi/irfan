@@ -4,14 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HabitKu — Pelacak Kebiasaan Modern</title>
-  <!-- Tailwind CSS CDN -->
+  
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Supabase JS CDN -->
+  <!-- Supabase JS v2 -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
   <script>
     tailwind.config = {
@@ -25,325 +32,436 @@
       },
     };
   </script>
-</head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased min-h-screen transition-colors duration-200">
 
-  <!-- Navbar / Header -->
-  <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+  <style>
+    /* Custom subtle animations & scrollbar */
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .glass-card {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased min-h-screen transition-colors duration-300 selection:bg-indigo-500 selection:text-white">
+
+  <!-- Background Decorative Blobs -->
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div class="absolute -top-40 -right-40 w-96 h-96 rounded-full bg-indigo-400/10 dark:bg-indigo-600/10 blur-3xl"></div>
+    <div class="absolute top-1/3 -left-40 w-96 h-96 rounded-full bg-emerald-400/10 dark:bg-emerald-600/10 blur-3xl"></div>
+  </div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-30 bg-white/75 dark:bg-slate-900/75 glass-card border-b border-slate-200/80 dark:border-slate-800/80">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-      <!-- Brand -->
+      <!-- Brand & Status -->
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm shadow-indigo-500/30">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 6 9 17l-5-5" />
-          </svg>
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/25">
+          <i data-lucide="check-check" class="w-5 h-5"></i>
         </div>
         <div>
-          <h1 class="text-lg font-bold tracking-tight leading-none">HabitKu</h1>
-          <p id="modeBadge" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
-            Mode Lokal
-          </p>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-extrabold tracking-tight leading-none">HabitKu</h1>
+            <span id="statusBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+              Menghubungkan...
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 hidden sm:block">Bangun kebiasaan baik setiap hari</p>
         </div>
       </div>
 
-      <!-- Actions -->
+      <!-- Right Actions -->
       <div class="flex items-center gap-2">
         <!-- Theme Toggle -->
-        <button id="themeToggleBtn" type="button" aria-label="Ubah Tema" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          <svg id="sunIcon" class="w-5 h-5 hidden dark:block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-          </svg>
-          <svg id="moonIcon" class="w-5 h-5 block dark:hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
-          </svg>
+        <button id="themeToggleBtn" type="button" aria-label="Ubah Tema" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
         </button>
 
-        <!-- Settings Button -->
-        <button id="openSettingsBtn" type="button" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-2 text-sm font-medium">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-          <span class="hidden sm:inline">Pengaturan</span>
+        <!-- Skema SQL Button -->
+        <button id="openSqlModalBtn" type="button" class="p-2.5 sm:px-3 sm:py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-1.5 text-xs font-semibold">
+          <i data-lucide="database" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Skema SQL</span>
         </button>
 
         <!-- Add Habit Button -->
-        <button id="openAddModalBtn" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm shadow-indigo-500/25 transition flex items-center gap-1.5">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-          </svg>
+        <button id="openAddModalBtn" type="button" class="px-3.5 sm:px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-xs sm:text-sm font-semibold shadow-md shadow-indigo-500/25 transition flex items-center gap-1.5 active:scale-95">
+          <i data-lucide="plus" class="w-4 h-4"></i>
           <span>Tambah Habit</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Main Content -->
+  <!-- Main Container -->
   <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-    
-    <!-- Date & Greeting Banner -->
-    <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+
+    <!-- Hero Greeting & Gamification XP Bar -->
+    <section class="bg-white/80 dark:bg-slate-900/80 glass-card border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-5">
       <div>
-        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Ringkasan Hari Ini</h2>
-        <p id="todayDateText" class="text-sm text-slate-500 dark:text-slate-400 mt-1"></p>
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 text-xs font-semibold mb-2">
+          <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+          <span id="todayDateText">Memuat tanggal...</span>
+        </div>
+        <h2 id="greetingText" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Selamat Datang! 👋</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Konsistensi kecil setiap hari menghasilkan perubahan besar.</p>
       </div>
-      <div class="flex items-center gap-2">
-        <button id="filterAllBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">Semua</button>
-        <button id="filterPendingBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Belum Selesai</button>
+
+      <!-- Gamification Level Card -->
+      <div class="bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 min-w-[260px] sm:min-w-[300px]">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-sm">
+              <i data-lucide="trophy" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-slate-800 dark:text-slate-200">Level <span id="xpLevel">1</span></p>
+              <p id="xpRankTitle" class="text-[11px] text-slate-500 dark:text-slate-400">Pemula Konsisten</p>
+            </div>
+          </div>
+          <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400"><span id="xpCurrent">0</span> XP</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="xpProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1.5 text-right">+10 XP setiap habit selesai</p>
       </div>
     </section>
 
-    <!-- Stats Cards -->
+    <!-- Bento Grid Statistik -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
-        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Penyelesaian Hari Ini</p>
-        <div class="mt-2 flex items-baseline justify-between">
-          <p id="statTodayPercent" class="text-2xl sm:text-3xl font-bold text-indigo-600 dark:text-indigo-400">0%</p>
-          <span id="statTodayCount" class="text-xs font-medium text-slate-500 dark:text-slate-400">0/0</span>
+      <!-- Card 1: Progress Hari Ini + Circular Ring -->
+      <div class="bg-white/80 dark:bg-slate-900/80 glass-card border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-4 sm:p-5 shadow-sm flex items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Hari Ini</p>
+          <p id="statTodayPercent" class="text-2xl sm:text-3xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-1">0%</p>
+          <p id="statTodayCount" class="text-xs text-slate-500 dark:text-slate-400 mt-1">0 dari 0 selesai</p>
         </div>
-        <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full mt-3 overflow-hidden">
-          <div id="statTodayBar" class="bg-indigo-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+        <div class="relative w-14 h-14 flex-shrink-0">
+          <svg class="w-14 h-14" viewBox="0 0 60 60">
+            <circle class="text-slate-200 dark:text-slate-800" stroke-width="6" stroke="currentColor" fill="transparent" r="24" cx="30" cy="30" />
+            <circle id="todayProgressRing" class="text-indigo-600 dark:text-indigo-400 progress-ring-circle" stroke-width="6" stroke-linecap="round" stroke="currentColor" fill="transparent" r="24" cx="30" cy="30" stroke-dasharray="150.8" stroke-dashoffset="150.8" />
+          </svg>
         </div>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
-        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Total Habit Aktif</p>
-        <p id="statTotalHabits" class="text-2xl sm:text-3xl font-bold mt-2">0</p>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Konsistensi adalah kunci</p>
-      </div>
-
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
-        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Streak Terbaik Saat Ini</p>
-        <div class="mt-2 flex items-baseline gap-1.5">
-          <p id="statTopStreak" class="text-2xl sm:text-3xl font-bold text-amber-500">0</p>
-          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">hari</span>
+      <!-- Card 2: Current Streak -->
+      <div class="bg-white/80 dark:bg-slate-900/80 glass-card border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-4 sm:p-5 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Streak Aktif</p>
+          <span class="p-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-500">
+            <i data-lucide="flame" class="w-4 h-4"></i>
+          </span>
         </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Pertahankan ritmemu!</p>
+        <div class="mt-2">
+          <div class="flex items-baseline gap-1">
+            <p id="statCurrentStreak" class="text-2xl sm:text-3xl font-extrabold text-amber-500">0</p>
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">hari</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1">Tertinggi saat ini</p>
+        </div>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
-        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Rata-rata 7 Hari</p>
-        <p id="statWeeklyPercent" class="text-2xl sm:text-3xl font-bold text-emerald-600 dark:text-emerald-400 mt-2">0%</p>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Performa minggu ini</p>
+      <!-- Card 3: Best Streak -->
+      <div class="bg-white/80 dark:bg-slate-900/80 glass-card border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-4 sm:p-5 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Rekor Terbaik</p>
+          <span class="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-500">
+            <i data-lucide="award" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div class="mt-2">
+          <div class="flex items-baseline gap-1">
+            <p id="statBestStreak" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">0</p>
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">hari</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1">Sepanjang masa</p>
+        </div>
+      </div>
+
+      <!-- Card 4: Total Selesai -->
+      <div class="bg-white/80 dark:bg-slate-900/80 glass-card border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-4 sm:p-5 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Total Selesai</p>
+          <span class="p-1.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-violet-500">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div class="mt-2">
+          <div class="flex items-baseline gap-1">
+            <p id="statTotalDone" class="text-2xl sm:text-3xl font-extrabold text-violet-600 dark:text-violet-400">0</p>
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">kali</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1">Semua habit tercatat</p>
+        </div>
       </div>
     </section>
 
-    <!-- View Tabs (Checklist Hari Ini & Kalender Mingguan) -->
-    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
-      <div class="border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 pt-4 flex items-center justify-between flex-wrap gap-3">
-        <div class="flex gap-6">
-          <button id="tabChecklist" class="pb-3.5 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 transition">
-            Checklist Hari Ini
+    <!-- Main Workspace Tabs -->
+    <section class="bg-white/80 dark:bg-slate-900/80 glass-card border border-slate-200/80 dark:border-slate-800/80 rounded-3xl shadow-sm overflow-hidden">
+      <!-- Tab Navigation -->
+      <div class="border-b border-slate-200/80 dark:border-slate-800/80 px-4 sm:px-6 pt-3 flex items-center justify-between flex-wrap gap-3">
+        <div class="flex gap-2 sm:gap-6">
+          <button data-tab="today" class="tab-btn pb-3.5 px-1 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 flex items-center gap-2 transition">
+            <i data-lucide="list-checks" class="w-4 h-4"></i>
+            <span>Hari Ini</span>
           </button>
-          <button id="tabWeekly" class="pb-3.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition">
-            Grid Mingguan (7 Hari)
+          <button data-tab="weekly" class="tab-btn pb-3.5 px-1 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 flex items-center gap-2 transition">
+            <i data-lucide="calendar-days" class="w-4 h-4"></i>
+            <span>Mingguan</span>
+          </button>
+          <button data-tab="analytics" class="tab-btn pb-3.5 px-1 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 flex items-center gap-2 transition">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+            <span>Analitik</span>
           </button>
         </div>
       </div>
 
-      <!-- Checklist Container -->
-      <div id="checklistView" class="p-4 sm:p-6 space-y-3">
-        <!-- Diisi oleh JavaScript -->
+      <!-- TAB 1: HARI INI -->
+      <div id="tab-today" class="p-4 sm:p-6 space-y-4">
+        <!-- Filter Kategori -->
+        <div id="categoryFilters" class="flex items-center gap-2 overflow-x-auto pb-1">
+          <button data-cat="Semua" class="cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition flex-shrink-0">Semua</button>
+          <button data-cat="Ibadah" class="cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex-shrink-0">Ibadah</button>
+          <button data-cat="Kesehatan" class="cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex-shrink-0">Kesehatan</button>
+          <button data-cat="Produktivitas" class="cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex-shrink-0">Produktivitas</button>
+          <button data-cat="Belajar" class="cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex-shrink-0">Belajar</button>
+          <button data-cat="Keuangan" class="cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex-shrink-0">Keuangan</button>
+        </div>
+
+        <!-- Daftar Habit -->
+        <div id="checklistContainer" class="space-y-3">
+          <!-- Diisi oleh JS -->
+        </div>
       </div>
 
-      <!-- Weekly Grid Container -->
-      <div id="weeklyView" class="hidden p-4 sm:p-6 overflow-x-auto">
-        <table class="w-full text-left border-collapse min-w-[600px]">
+      <!-- TAB 2: MINGGUAN -->
+      <div id="tab-weekly" class="hidden p-4 sm:p-6 overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[620px]">
           <thead>
             <tr id="weeklyTableHeader" class="border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400">
-              <!-- Diisi oleh JavaScript -->
+              <!-- Diisi oleh JS -->
             </tr>
           </thead>
           <tbody id="weeklyTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/70">
-            <!-- Diisi oleh JavaScript -->
+            <!-- Diisi oleh JS -->
           </tbody>
         </table>
+      </div>
+
+      <!-- TAB 3: ANALITIK -->
+      <div id="tab-analytics" class="hidden p-4 sm:p-6 space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Chart.js Line/Bar Chart -->
+          <div class="lg:col-span-2 bg-slate-50/70 dark:bg-slate-950/50 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
+            <h3 class="text-sm font-bold mb-1">Tren Penyelesaian 7 Hari Terakhir</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Jumlah habit yang berhasil diselesaikan per hari</p>
+            <div class="h-64 w-full">
+              <canvas id="weeklyChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Performa Per Kategori -->
+          <div class="bg-slate-50/70 dark:bg-slate-950/50 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col">
+            <h3 class="text-sm font-bold mb-1">Performa Kategori</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Distribusi penyelesaian minggu ini</p>
+            <div id="categoryAnalyticsList" class="space-y-3.5 flex-1">
+              <!-- Diisi oleh JS -->
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
   </main>
 
-  <!-- Modal Tambah / Edit Habit -->
+  <!-- MODAL TAMBAH / EDIT HABIT -->
   <div id="habitModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md shadow-xl overflow-hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-md shadow-2xl overflow-hidden animate-pop">
       <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <h3 id="habitModalTitle" class="text-lg font-bold">Tambah Habit Baru</h3>
-        <button id="closeHabitModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
+        <button id="closeHabitModalBtn" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
       <form id="habitForm" class="p-6 space-y-4">
         <input type="hidden" id="habitIdInput" />
-        
-        <div>
-          <label for="habitNameInput" class="block text-sm font-medium mb-1.5">Nama Habit</label>
-          <input id="habitNameInput" type="text" required placeholder="Contoh: Minum 2L Air, Baca Buku 20 Menit" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
+
+        <!-- Emoji & Nama -->
+        <div class="flex gap-3">
+          <div class="w-20">
+            <label class="block text-xs font-semibold mb-1.5 text-slate-600 dark:text-slate-300">Ikon</label>
+            <select id="habitEmojiInput" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-lg text-center outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="✨">✨</option>
+              <option value="💧">💧</option>
+              <option value="📖">📖</option>
+              <option value="🏃">🏃</option>
+              <option value="🤲">🤲</option>
+              <option value="💻">💻</option>
+              <option value="💰">💰</option>
+              <option value="🥗">🥗</option>
+              <option value="😴">😴</option>
+              <option value="🧘">🧘</option>
+            </select>
+          </div>
+          <div class="flex-1">
+            <label for="habitNameInput" class="block text-xs font-semibold mb-1.5 text-slate-600 dark:text-slate-300">Nama Habit</label>
+            <input id="habitNameInput" type="text" required placeholder="Contoh: Baca Al-Qur'an, Jogging" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="habitCategoryInput" class="block text-sm font-medium mb-1.5">Kategori</label>
+            <label for="habitCategoryInput" class="block text-xs font-semibold mb-1.5 text-slate-600 dark:text-slate-300">Kategori</label>
             <select id="habitCategoryInput" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+              <option value="Ibadah">Ibadah</option>
               <option value="Kesehatan">Kesehatan</option>
               <option value="Produktivitas">Produktivitas</option>
               <option value="Belajar">Belajar</option>
               <option value="Keuangan">Keuangan</option>
-              <option value="Lainnya">Lainnya</option>
             </select>
           </div>
           <div>
-            <label for="habitTargetInput" class="block text-sm font-medium mb-1.5">Target</label>
+            <label for="habitTargetInput" class="block text-xs font-semibold mb-1.5 text-slate-600 dark:text-slate-300">Target Mingguan</label>
             <select id="habitTargetInput" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
-              <option value="daily">Harian (7x/minggu)</option>
-              <option value="5">Mingguan (5x/minggu)</option>
-              <option value="3">Mingguan (3x/minggu)</option>
+              <option value="7">Setiap Hari (7x)</option>
+              <option value="5">5x Seminggu</option>
+              <option value="3">3x Seminggu</option>
             </select>
           </div>
         </div>
 
         <div>
-          <label class="block text-sm font-medium mb-2">Warna Aksen</label>
-          <div id="colorPicker" class="flex items-center gap-2.5">
-            <button type="button" data-color="indigo" class="color-btn w-8 h-8 rounded-full bg-indigo-500 ring-2 ring-offset-2 ring-indigo-500 dark:ring-offset-slate-900"></button>
-            <button type="button" data-color="emerald" class="color-btn w-8 h-8 rounded-full bg-emerald-500"></button>
-            <button type="button" data-color="amber" class="color-btn w-8 h-8 rounded-full bg-amber-500"></button>
-            <button type="button" data-color="rose" class="color-btn w-8 h-8 rounded-full bg-rose-500"></button>
-            <button type="button" data-color="sky" class="color-btn w-8 h-8 rounded-full bg-sky-500"></button>
-            <button type="button" data-color="violet" class="color-btn w-8 h-8 rounded-full bg-violet-500"></button>
+          <label class="block text-xs font-semibold mb-2 text-slate-600 dark:text-slate-300">Warna Aksen</label>
+          <div class="flex items-center gap-2.5">
+            <button type="button" data-color="indigo" class="color-btn w-8 h-8 rounded-full bg-indigo-500 transition"></button>
+            <button type="button" data-color="emerald" class="color-btn w-8 h-8 rounded-full bg-emerald-500 transition"></button>
+            <button type="button" data-color="amber" class="color-btn w-8 h-8 rounded-full bg-amber-500 transition"></button>
+            <button type="button" data-color="rose" class="color-btn w-8 h-8 rounded-full bg-rose-500 transition"></button>
+            <button type="button" data-color="sky" class="color-btn w-8 h-8 rounded-full bg-sky-500 transition"></button>
+            <button type="button" data-color="violet" class="color-btn w-8 h-8 rounded-full bg-violet-500 transition"></button>
           </div>
           <input type="hidden" id="habitColorInput" value="indigo" />
         </div>
 
-        <div class="pt-2 flex justify-end gap-2.5">
+        <div class="pt-3 flex justify-end gap-2.5">
           <button id="cancelHabitBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition">Batal</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">Simpan Habit</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-md shadow-indigo-500/20 transition">Simpan Habit</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal Pengaturan & Integrasi Supabase -->
-  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-lg shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
+  <!-- MODAL SKEMA SQL SUPABASE -->
+  <div id="sqlModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden animate-pop">
       <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <h3 class="text-lg font-bold">Pengaturan & Sinkronisasi</h3>
-        <button id="closeSettingsBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
+        <div class="flex items-center gap-2">
+          <i data-lucide="database" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>
+          <h3 class="text-lg font-bold">Skema SQL Supabase</h3>
+        </div>
+        <button id="closeSqlModalBtn" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-
-      <div class="p-6 space-y-5 overflow-y-auto">
-        <!-- Switch Mode -->
-        <div class="flex items-center justify-between p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-          <div>
-            <p class="text-sm font-semibold">Mode Penyimpanan</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Pilih antara penyimpanan lokal browser atau Supabase Cloud.</p>
-          </div>
-          <div class="flex items-center bg-slate-200 dark:bg-slate-800 p-1 rounded-xl">
-            <button id="btnModeLocal" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">Lokal</button>
-            <button id="btnModeSupabase" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">Supabase</button>
-          </div>
-        </div>
-
-        <!-- Supabase Credentials -->
-        <div id="supabaseConfigSection" class="space-y-3">
-          <div>
-            <label for="supabaseUrlInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">SUPABASE_URL</label>
-            <input id="supabaseUrlInput" type="url" placeholder="https://xyzcompany.supabase.co" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
-          </div>
-          <div>
-            <label for="supabaseKeyInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">SUPABASE_ANON_KEY</label>
-            <input id="supabaseKeyInput" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
-          </div>
-          <div class="flex items-center gap-2 pt-1">
-            <button id="saveSupabaseBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">Simpan & Uji Koneksi</button>
-            <button id="syncNowBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">Tarik Data Supabase</button>
-          </div>
-        </div>
-
-        <!-- SQL Schema Helper -->
-        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
-          <div class="flex items-center justify-between">
-            <p class="text-xs font-semibold text-slate-700 dark:text-slate-300">Skema SQL Tabel Supabase</p>
-            <button id="copySqlBtn" type="button" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Salin SQL</button>
-          </div>
-          <pre id="sqlSchemaCode" class="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400 overflow-x-auto bg-white dark:bg-slate-900 p-3 rounded-lg border border-slate-200 dark:border-slate-800">CREATE TABLE habits (
+      <div class="p-6 space-y-4">
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+          Aplikasi ini terhubung otomatis ke Supabase. Jika status masih <strong>Offline / LocalStorage</strong>, jalankan query berikut di <strong>SQL Editor</strong> dashboard Supabase Anda:
+        </p>
+        <div class="relative">
+          <pre id="sqlSchemaCode" class="text-[11px] leading-relaxed text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-950 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-x-auto">CREATE TABLE IF NOT EXISTS habits (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
+  emoji TEXT DEFAULT '✨',
   category TEXT NOT NULL,
   color TEXT NOT NULL,
   target TEXT NOT NULL,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE TABLE habit_logs (
+CREATE TABLE IF NOT EXISTS habit_logs (
   id TEXT PRIMARY KEY,
   habit_id TEXT REFERENCES habits(id) ON DELETE CASCADE,
   log_date DATE NOT NULL
 );</pre>
+          <button id="copySqlBtn" type="button" class="absolute top-3 right-3 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
+            Salin SQL
+          </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Modal Konfirmasi Hapus -->
+  <!-- MODAL KONFIRMASI HAPUS -->
   <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-sm p-6 shadow-xl space-y-4">
-      <h3 class="text-lg font-bold">Hapus Habit?</h3>
-      <p class="text-sm text-slate-500 dark:text-slate-400">Semua riwayat penyelesaian dan streak untuk habit ini akan dihapus permanen.</p>
-      <div class="flex justify-end gap-2.5 pt-2">
-        <button id="cancelDeleteBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Batal</button>
-        <button id="confirmDeleteBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Hapus</button>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4 animate-pop">
+      <div class="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
+        <i data-lucide="trash-2" class="w-6 h-6"></i>
+      </div>
+      <div class="text-center">
+        <h3 class="text-lg font-bold">Hapus Habit?</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Semua riwayat penyelesaian dan streak untuk habit ini akan dihapus permanen.</p>
+      </div>
+      <div class="flex justify-center gap-2.5 pt-2">
+        <button id="cancelDeleteBtn" type="button" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition">Batal</button>
+        <button id="confirmDeleteBtn" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition">Hapus</button>
       </div>
     </div>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-medium shadow-lg transition-all">
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-xl">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
     <span id="toastMessage"></span>
   </div>
 
   <script>
     // ==========================================
-    // 1. KONSTANTA & STATE APLIKASI
+    // 1. KONFIGURASI SUPABASE OTOMATIS
     // ==========================================
-    const STORAGE_KEYS = {
-      HABITS: 'habitku_habits_v1',
-      LOGS: 'habitku_logs_v1',
-      SETTINGS: 'habitku_settings_v1',
-      THEME: 'habitku_theme_v1'
+    const SUPABASE_URL = "https://ijipnnhgbzwatdzbdlek.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXBubmhnYnp3YXRkemJkbGVrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgzMjc3NDIsImV4cCI6MjEwMzkwMzc0Mn0.TviHZ5O25ZSif9DawhcywKD9c3d4bv3yGnLPGk6iMAU";
+
+    const LOCAL_KEYS = {
+      HABITS: 'habitku_habits_v2',
+      LOGS: 'habitku_logs_v2',
+      THEME: 'habitku_theme_v2'
     };
 
     const COLOR_MAP = {
-      indigo: { bg: 'bg-indigo-500', soft: 'bg-indigo-50 dark:bg-indigo-950/40', text: 'text-indigo-600 dark:text-indigo-400', border: 'border-indigo-200 dark:border-indigo-800' },
-      emerald: { bg: 'bg-emerald-500', soft: 'bg-emerald-50 dark:bg-emerald-950/40', text: 'text-emerald-600 dark:text-emerald-400', border: 'border-emerald-200 dark:border-emerald-800' },
-      amber: { bg: 'bg-amber-500', soft: 'bg-amber-50 dark:bg-amber-950/40', text: 'text-amber-600 dark:text-amber-400', border: 'border-amber-200 dark:border-amber-800' },
-      rose: { bg: 'bg-rose-500', soft: 'bg-rose-50 dark:bg-rose-950/40', text: 'text-rose-600 dark:text-rose-400', border: 'border-rose-200 dark:border-rose-800' },
-      sky: { bg: 'bg-sky-500', soft: 'bg-sky-50 dark:bg-sky-950/40', text: 'text-sky-600 dark:text-sky-400', border: 'border-sky-200 dark:border-sky-800' },
-      violet: { bg: 'bg-violet-500', soft: 'bg-violet-50 dark:bg-violet-950/40', text: 'text-violet-600 dark:text-violet-400', border: 'border-violet-200 dark:border-violet-800' }
+      indigo: { bg: 'bg-indigo-500', soft: 'bg-indigo-50 dark:bg-indigo-950/50', text: 'text-indigo-600 dark:text-indigo-400', ring: 'ring-indigo-500' },
+      emerald: { bg: 'bg-emerald-500', soft: 'bg-emerald-50 dark:bg-emerald-950/50', text: 'text-emerald-600 dark:text-emerald-400', ring: 'ring-emerald-500' },
+      amber: { bg: 'bg-amber-500', soft: 'bg-amber-50 dark:bg-amber-950/50', text: 'text-amber-600 dark:text-amber-400', ring: 'ring-amber-500' },
+      rose: { bg: 'bg-rose-500', soft: 'bg-rose-50 dark:bg-rose-950/50', text: 'text-rose-600 dark:text-rose-400', ring: 'ring-rose-500' },
+      sky: { bg: 'bg-sky-500', soft: 'bg-sky-50 dark:bg-sky-950/50', text: 'text-sky-600 dark:text-sky-400', ring: 'ring-sky-500' },
+      violet: { bg: 'bg-violet-500', soft: 'bg-violet-50 dark:bg-violet-950/50', text: 'text-violet-600 dark:text-violet-400', ring: 'ring-violet-500' }
     };
 
     let state = {
       habits: [],
-      logs: {}, // Format: { "habitId": ["YYYY-MM-DD", ...] }
-      settings: {
-        mode: 'local', // 'local' | 'supabase'
-        supabaseUrl: '',
-        supabaseKey: ''
-      },
-      activeTab: 'checklist', // 'checklist' | 'weekly'
-      filter: 'all', // 'all' | 'pending'
+      logs: {}, // { habitId: ["YYYY-MM-DD", ...] }
+      activeTab: 'today',
+      selectedCategory: 'Semua',
       deleteTargetId: null,
-      supabaseClient: null
+      isOnline: false,
+      supabaseClient: null,
+      chartInstance: null,
+      confettiFiredToday: false
     };
 
     // ==========================================
-    // 2. UTILITAS TANGGAL & HELPER
+    // 2. UTILITAS TANGGAL & SAPAAN
     // ==========================================
     function getTodayISO() {
       const now = new Date();
@@ -369,13 +487,16 @@ CREATE TABLE habit_logs (
       return days;
     }
 
-    function formatTodayIndonesian() {
-      return new Date().toLocaleDateString('id-ID', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      });
+    function updateGreetingAndDate() {
+      const hour = new Date().getHours();
+      let greeting = 'Selamat Malam 🌙';
+      if (hour >= 4 && hour < 11) greeting = 'Selamat Pagi ☀️';
+      else if (hour >= 11 && hour < 15) greeting = 'Selamat Siang 🌤️';
+      else if (hour >= 15 && hour < 18) greeting = 'Selamat Sore 🌇';
+
+      document.getElementById('greetingText').textContent = greeting;
+      const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+      document.getElementById('todayDateText').textContent = new Date().toLocaleDateString('id-ID', options);
     }
 
     function showToast(msg) {
@@ -383,27 +504,26 @@ CREATE TABLE habit_logs (
       document.getElementById('toastMessage').textContent = msg;
       toast.classList.remove('hidden');
       toast.classList.add('flex');
-      setTimeout(() => {
+      lucide.createIcons();
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => {
         toast.classList.add('hidden');
         toast.classList.remove('flex');
-      }, 3000);
+      }, 2800);
     }
 
     // ==========================================
-    // 3. PERHITUNGAN STREAK
+    // 3. KALKULASI STREAK & GAMIFIKASI
     // ==========================================
     function calculateStreaks(habitId) {
-      const dates = (state.logs[habitId] || []).slice().sort();
+      const dates = state.logs[habitId] || [];
       if (dates.length === 0) return { current: 0, best: 0 };
 
       const dateSet = new Set(dates);
       const today = getTodayISO();
-      
-      // Hitung Current Streak
       let current = 0;
+
       let checkDate = new Date();
-      
-      // Jika hari ini belum dicentang, cek mulai dari kemarin
       if (!dateSet.has(today)) {
         checkDate.setDate(checkDate.getDate() - 1);
       }
@@ -419,213 +539,187 @@ CREATE TABLE habit_logs (
         }
       }
 
-      // Hitung Best Streak
+      const sorted = [...dateSet].sort();
       let best = 0;
       let temp = 0;
-      let prevDate = null;
+      let prevTime = null;
 
-      for (const iso of dates) {
-        const currDate = new Date(iso + 'T00:00:00');
-        if (prevDate) {
-          const diffDays = Math.round((currDate - prevDate) / (1000 * 60 * 60 * 24));
-          if (diffDays === 1) {
-            temp++;
-          } else {
-            temp = 1;
-          }
+      sorted.forEach(iso => {
+        const t = new Date(iso).getTime();
+        if (prevTime !== null && Math.round((t - prevTime) / 86400000) === 1) {
+          temp++;
         } else {
           temp = 1;
         }
         if (temp > best) best = temp;
-        prevDate = currDate;
-      }
+        prevTime = t;
+      });
 
       return { current, best };
     }
 
     // ==========================================
-    // 4. PENYIMPANAN DATA (LOCALSTORAGE & SUPABASE)
+    // 4. SUPABASE & LOCALSTORAGE FALLBACK
     // ==========================================
     function saveToLocal() {
-      localStorage.setItem(STORAGE_KEYS.HABITS, JSON.stringify(state.habits));
-      localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(state.logs));
-      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
+      localStorage.setItem(LOCAL_KEYS.HABITS, JSON.stringify(state.habits));
+      localStorage.setItem(LOCAL_KEYS.LOGS, JSON.stringify(state.logs));
     }
 
     function loadFromLocal() {
       try {
-        const savedHabits = localStorage.getItem(STORAGE_KEYS.HABITS);
-        const savedLogs = localStorage.getItem(STORAGE_KEYS.LOGS);
-        const savedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
-
-        if (savedSettings) {
-          state.settings = { ...state.settings, ...JSON.parse(savedSettings) };
-        }
-
-        if (savedHabits) {
-          state.habits = JSON.parse(savedHabits);
-          state.logs = savedLogs ? JSON.parse(savedLogs) : {};
+        const h = JSON.parse(localStorage.getItem(LOCAL_KEYS.HABITS));
+        const l = JSON.parse(localStorage.getItem(LOCAL_KEYS.LOGS));
+        if (Array.isArray(h) && h.length > 0) {
+          state.habits = h;
+          state.logs = l || {};
         } else {
-          // Seed data awal agar langsung terlihat menarik
-          const today = getTodayISO();
+          // Data contoh awal jika kosong
           state.habits = [
-            { id: 'h1', name: 'Minum 2 Liter Air', category: 'Kesehatan', color: 'sky', target: 'daily' },
-            { id: 'h2', name: 'Membaca Buku 20 Menit', category: 'Belajar', color: 'indigo', target: 'daily' },
-            { id: 'h3', name: 'Olahraga / Jalan Pagi', category: 'Kesehatan', color: 'emerald', target: '5' }
+            { id: 'h_demo_1', name: 'Sholat Subuh Tepat Waktu', emoji: '🤲', category: 'Ibadah', color: 'emerald', target: '7' },
+            { id: 'h_demo_2', name: 'Minum Air Putih 2 Liter', emoji: '💧', category: 'Kesehatan', color: 'sky', target: '7' },
+            { id: 'h_demo_3', name: 'Membaca Buku 20 Menit', emoji: '📖', category: 'Belajar', color: 'indigo', target: '5' }
           ];
-          state.logs = {
-            h1: [today],
-            h2: [],
-            h3: []
-          };
+          state.logs = {};
           saveToLocal();
         }
-      } catch (err) {
-        console.error('Gagal memuat data lokal:', err);
+      } catch (e) {
+        state.habits = [];
+        state.logs = {};
       }
     }
 
-    function initSupabaseClient() {
-      if (state.settings.supabaseUrl && state.settings.supabaseKey && window.supabase) {
+    function updateStatusBadge(online) {
+      const badge = document.getElementById('statusBadge');
+      state.isOnline = online;
+      if (online) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Online (Supabase)`;
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Offline (LocalStorage)`;
+      }
+    }
+
+    async function initData() {
+      if (window.supabase) {
+        state.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         try {
-          state.supabaseClient = window.supabase.createClient(
-            state.settings.supabaseUrl,
-            state.settings.supabaseKey
-          );
-          return true;
+          const { data: habitsData, error: hErr } = await state.supabaseClient
+            .from('habits')
+            .select('*')
+            .order('created_at', { ascending: true });
+          if (hErr) throw hErr;
+
+          const { data: logsData, error: lErr } = await state.supabaseClient
+            .from('habit_logs')
+            .select('*');
+          if (lErr) throw lErr;
+
+          state.habits = habitsData || [];
+          const newLogs = {};
+          (logsData || []).forEach(log => {
+            if (!newLogs[log.habit_id]) newLogs[log.habit_id] = [];
+            if (!newLogs[log.habit_id].includes(log.log_date)) {
+              newLogs[log.habit_id].push(log.log_date);
+            }
+          });
+          state.logs = newLogs;
+          updateStatusBadge(true);
+          renderAll();
+          return;
         } catch (err) {
-          console.error('Supabase init error:', err);
-          return false;
+          console.warn('Fallback ke LocalStorage:', err.message);
         }
       }
-      state.supabaseClient = null;
-      return false;
+      updateStatusBadge(false);
+      loadFromLocal();
+      renderAll();
     }
 
-    async function syncFromSupabase() {
-      if (!state.supabaseClient) {
-        showToast('Konfigurasi Supabase belum lengkap');
-        return;
-      }
-      try {
-        const { data: habitsData, error: hErr } = await state.supabaseClient.from('habits').select('*').order('created_at', { ascending: true });
-        if (hErr) throw hErr;
-
-        const { data: logsData, error: lErr } = await state.supabaseClient.from('habit_logs').select('*');
-        if (lErr) throw lErr;
-
-        state.habits = habitsData || [];
-        const newLogs = {};
-        (logsData || []).forEach(log => {
-          if (!newLogs[log.habit_id]) newLogs[log.habit_id] = [];
-          if (!newLogs[log.habit_id].includes(log.log_date)) {
-            newLogs[log.habit_id].push(log.log_date);
-          }
-        });
-        state.logs = newLogs;
-        saveToLocal();
-        renderAll();
-        showToast('Data berhasil disinkronkan dari Supabase');
-      } catch (err) {
-        console.error(err);
-        showToast('Gagal sinkronisasi: ' + (err.message || 'Cek koneksi/tabel'));
-      }
-    }
-
-    async function pushHabitToSupabase(habit) {
-      if (state.settings.mode !== 'supabase' || !state.supabaseClient) return;
-      const { error } = await state.supabaseClient.from('habits').upsert({
+    async function syncHabitToSupabase(habit) {
+      if (!state.isOnline || !state.supabaseClient) return;
+      await state.supabaseClient.from('habits').upsert({
         id: habit.id,
         name: habit.name,
+        emoji: habit.emoji || '✨',
         category: habit.category,
         color: habit.color,
         target: habit.target
       });
-      if (error) console.error('Supabase upsert habit error:', error);
     }
 
     async function deleteHabitFromSupabase(habitId) {
-      if (state.settings.mode !== 'supabase' || !state.supabaseClient) return;
-      const { error } = await state.supabaseClient.from('habits').delete().eq('id', habitId);
-      if (error) console.error('Supabase delete habit error:', error);
+      if (!state.isOnline || !state.supabaseClient) return;
+      await state.supabaseClient.from('habits').delete().eq('id', habitId);
     }
 
-    async function toggleLogInSupabase(habitId, dateIso, isCompleted) {
-      if (state.settings.mode !== 'supabase' || !state.supabaseClient) return;
+    async function syncLogToSupabase(habitId, dateIso, isDone) {
+      if (!state.isOnline || !state.supabaseClient) return;
       const logId = `${habitId}_${dateIso}`;
-      if (isCompleted) {
-        await state.supabaseClient.from('habit_logs').upsert({
-          id: logId,
-          habit_id: habitId,
-          log_date: dateIso
-        });
+      if (isDone) {
+        await state.supabaseClient.from('habit_logs').upsert({ id: logId, habit_id: habitId, log_date: dateIso });
       } else {
         await state.supabaseClient.from('habit_logs').delete().eq('id', logId);
       }
     }
 
     // ==========================================
-    // 5. OPERASI CRUD HABIT & TOGGLE
+    // 5. AKSI USER (TOGGLE, CRUD)
     // ==========================================
     async function toggleHabitLog(habitId, dateIso) {
       if (!state.logs[habitId]) state.logs[habitId] = [];
       const idx = state.logs[habitId].indexOf(dateIso);
-      let isCompleted = false;
+      let isDone = false;
 
       if (idx > -1) {
         state.logs[habitId].splice(idx, 1);
-        isCompleted = false;
+        isDone = false;
       } else {
         state.logs[habitId].push(dateIso);
-        isCompleted = true;
+        isDone = true;
       }
 
       saveToLocal();
       renderAll();
-      await toggleLogInSupabase(habitId, dateIso, isCompleted);
+      await syncLogToSupabase(habitId, dateIso, isDone);
     }
 
     async function saveHabit(e) {
       e.preventDefault();
       const id = document.getElementById('habitIdInput').value;
       const name = document.getElementById('habitNameInput').value.trim();
+      const emoji = document.getElementById('habitEmojiInput').value;
       const category = document.getElementById('habitCategoryInput').value;
       const target = document.getElementById('habitTargetInput').value;
       const color = document.getElementById('habitColorInput').value;
 
       if (!name) return;
 
-      let savedHabit;
+      let habitObj;
       if (id) {
-        const index = state.habits.findIndex(h => h.id === id);
-        if (index > -1) {
-          state.habits[index] = { ...state.habits[index], name, category, target, color };
-          savedHabit = state.habits[index];
+        const idx = state.habits.findIndex(h => h.id === id);
+        if (idx > -1) {
+          state.habits[idx] = { ...state.habits[idx], name, emoji, category, target, color };
+          habitObj = state.habits[idx];
         }
-        showToast('Habit berhasil diperbarui');
+        showToast('Habit diperbarui');
       } else {
-        savedHabit = {
-          id: 'h_' + Date.now(),
-          name,
-          category,
-          target,
-          color
-        };
-        state.habits.push(savedHabit);
-        state.logs[savedHabit.id] = [];
+        habitObj = { id: 'h_' + Date.now(), name, emoji, category, target, color };
+        state.habits.push(habitObj);
+        state.logs[habitObj.id] = [];
         showToast('Habit baru ditambahkan');
       }
 
       saveToLocal();
       closeHabitModal();
       renderAll();
-      await pushHabitToSupabase(savedHabit);
+      await syncHabitToSupabase(habitObj);
     }
 
     async function confirmDeleteHabit() {
       const id = state.deleteTargetId;
       if (!id) return;
-
       state.habits = state.habits.filter(h => h.id !== id);
       delete state.logs[id];
       saveToLocal();
@@ -636,58 +730,74 @@ CREATE TABLE habit_logs (
     }
 
     // ==========================================
-    // 6. RENDER UI
+    // 6. RENDER UI & ANALITIK
     // ==========================================
-    function renderStats() {
+    function renderStatsAndGamification() {
       const today = getTodayISO();
-      const total = state.habits.length;
-      let completedToday = 0;
-      let topStreak = 0;
+      const totalHabits = state.habits.length;
+      let doneToday = 0;
+      let maxCurrentStreak = 0;
+      let maxBestStreak = 0;
+      let totalCompletions = 0;
 
       state.habits.forEach(h => {
         const logs = state.logs[h.id] || [];
-        if (logs.includes(today)) completedToday++;
-        const { current } = calculateStreaks(h.id);
-        if (current > topStreak) topStreak = current;
+        totalCompletions += logs.length;
+        if (logs.includes(today)) doneToday++;
+        const { current, best } = calculateStreaks(h.id);
+        if (current > maxCurrentStreak) maxCurrentStreak = current;
+        if (best > maxBestStreak) maxBestStreak = best;
       });
 
-      const todayPercent = total > 0 ? Math.round((completedToday / total) * 100) : 0;
+      const percent = totalHabits > 0 ? Math.round((doneToday / totalHabits) * 100) : 0;
 
-      // Rata-rata 7 hari terakhir
-      const last7 = getLast7Days();
-      let totalPossible = total * 7;
-      let totalDone7 = 0;
-      state.habits.forEach(h => {
-        const logs = state.logs[h.id] || [];
-        last7.forEach(d => {
-          if (logs.includes(d.iso)) totalDone7++;
-        });
-      });
-      const weeklyPercent = totalPossible > 0 ? Math.round((totalDone7 / totalPossible) * 100) : 0;
+      // Update Circular Progress Ring (circumference = 2 * pi * 24 ≈ 150.8)
+      const ring = document.getElementById('todayProgressRing');
+      const offset = 150.8 - (percent / 100) * 150.8;
+      ring.style.strokeDashoffset = offset;
 
-      document.getElementById('statTodayPercent').textContent = `${todayPercent}%`;
-      document.getElementById('statTodayCount').textContent = `${completedToday}/${total}`;
-      document.getElementById('statTodayBar').style.width = `${todayPercent}%`;
-      document.getElementById('statTotalHabits').textContent = total;
-      document.getElementById('statTopStreak').textContent = topStreak;
-      document.getElementById('statWeeklyPercent').textContent = `${weeklyPercent}%`;
+      document.getElementById('statTodayPercent').textContent = `${percent}%`;
+      document.getElementById('statTodayCount').textContent = `${doneToday} dari ${totalHabits} selesai`;
+      document.getElementById('statCurrentStreak').textContent = maxCurrentStreak;
+      document.getElementById('statBestStreak').textContent = maxBestStreak;
+      document.getElementById('statTotalDone').textContent = totalCompletions;
+
+      // Gamification XP (10 XP per completion, 100 XP per level)
+      const totalXP = totalCompletions * 10;
+      const level = Math.floor(totalXP / 100) + 1;
+      const xpInLevel = totalXP % 100;
+      const ranks = ['Pemula Konsisten', 'Pejuang Rutinitas', 'Ahli Disiplin', 'Master Kebiasaan', 'Legenda Produktif'];
+      const rankTitle = ranks[Math.min(level - 1, ranks.length - 1)];
+
+      document.getElementById('xpLevel').textContent = level;
+      document.getElementById('xpRankTitle').textContent = rankTitle;
+      document.getElementById('xpCurrent').textContent = totalXP;
+      document.getElementById('xpProgressBar').style.width = `${xpInLevel}%`;
+
+      // Confetti jika 100% selesai hari ini
+      if (totalHabits > 0 && percent === 100 && !state.confettiFiredToday) {
+        state.confettiFiredToday = true;
+        if (window.confetti) {
+          confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+        }
+        showToast('Luar biasa! Semua habit hari ini selesai 100% 🎉');
+      } else if (percent < 100) {
+        state.confettiFiredToday = false;
+      }
     }
 
-    function renderChecklist() {
-      const container = document.getElementById('checklistView');
+    function renderTodayList() {
+      const container = document.getElementById('checklistContainer');
       const today = getTodayISO();
 
-      let filtered = state.habits;
-      if (state.filter === 'pending') {
-        filtered = state.habits.filter(h => !(state.logs[h.id] || []).includes(today));
-      }
+      const filtered = state.selectedCategory === 'Semua'
+        ? state.habits
+        : state.habits.filter(h => h.category === state.selectedCategory);
 
       if (filtered.length === 0) {
         container.innerHTML = `
-          <div class="text-center py-12 px-4">
-            <p class="text-slate-500 dark:text-slate-400 text-sm">
-              ${state.habits.length === 0 ? 'Belum ada habit. Klik "Tambah Habit" untuk memulai!' : 'Semua habit hari ini sudah selesai! Kerja bagus 🎉'}
-            </p>
+          <div class="text-center py-12 px-4 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl">
+            <p class="text-slate-500 dark:text-slate-400 text-sm">Belum ada habit di kategori ini. Yuk tambah habit baru!</p>
           </div>
         `;
         return;
@@ -695,40 +805,38 @@ CREATE TABLE habit_logs (
 
       container.innerHTML = filtered.map(h => {
         const isDone = (state.logs[h.id] || []).includes(today);
-        const { current, best } = calculateStreaks(h.id);
+        const { current } = calculateStreaks(h.id);
         const c = COLOR_MAP[h.color] || COLOR_MAP.indigo;
-        const targetText = h.target === 'daily' ? 'Harian' : `${h.target}x/minggu`;
 
         return `
-          <div class="group flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border ${isDone ? 'bg-slate-50/80 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'} transition">
+          <div class="group flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border transition-all duration-200 ${isDone ? 'bg-slate-50/70 dark:bg-slate-950/40 border-slate-200/70 dark:border-slate-800/70' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700 hover:shadow-sm'}">
             <div class="flex items-center gap-3.5 min-w-0">
-              <button onclick="toggleHabitLog('${h.id}', '${today}')" type="button" aria-label="Tandai Selesai"
-                class="w-7 h-7 rounded-xl flex-shrink-0 flex items-center justify-center border-2 transition-all ${isDone ? `${c.bg} border-transparent text-white scale-105` : 'border-slate-300 dark:border-slate-700 hover:border-indigo-500'}">
-                ${isDone ? `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>` : ''}
+              <button onclick="toggleHabitLog('${h.id}', '${today}')" type="button" aria-label="Centang Habit"
+                class="w-8 h-8 rounded-xl flex-shrink-0 flex items-center justify-center border-2 transition-all active:scale-90 ${isDone ? `${c.bg} border-transparent text-white shadow-sm` : 'border-slate-300 dark:border-slate-700 hover:border-indigo-500'}">
+                ${isDone ? `<i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>` : ''}
               </button>
 
+              <div class="w-10 h-10 rounded-xl ${c.soft} flex items-center justify-center text-xl flex-shrink-0">
+                ${h.emoji || '✨'}
+              </div>
+
               <div class="min-w-0">
-                <p class="font-semibold text-sm sm:text-base truncate ${isDone ? 'line-through text-slate-400 dark:text-slate-500' : ''}">${h.name}</p>
-                <div class="flex flex-wrap items-center gap-2 mt-1">
-                  <span class="text-[11px] font-medium px-2 py-0.5 rounded-md ${c.soft} ${c.text}">${h.category}</span>
-                  <span class="text-[11px] text-slate-500 dark:text-slate-400">${targetText}</span>
-                  <span class="text-[11px] font-medium text-amber-600 dark:text-amber-400 flex items-center gap-0.5">
-                    🔥 ${current} hari <span class="text-slate-400 dark:text-slate-500 font-normal">(Terbaik: ${best})</span>
+                <p class="font-bold text-sm sm:text-base truncate transition ${isDone ? 'line-through text-slate-400 dark:text-slate-500' : ''}">${h.name}</p>
+                <div class="flex flex-wrap items-center gap-2 mt-0.5">
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md ${c.soft} ${c.text}">${h.category}</span>
+                  <span class="text-[11px] font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                    🔥 ${current} hari
                   </span>
                 </div>
               </div>
             </div>
 
-            <div class="flex items-center gap-1 flex-shrink-0">
-              <button onclick="openEditModal('${h.id}')" type="button" title="Edit" class="p-2 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                </svg>
+            <div class="flex items-center gap-1 flex-shrink-0 opacity-80 group-hover:opacity-100 transition">
+              <button onclick="openEditModal('${h.id}')" type="button" title="Edit" class="p-2 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
               </button>
-              <button onclick="openConfirmModal('${h.id}')" type="button" title="Hapus" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                </svg>
+              <button onclick="openConfirmModal('${h.id}')" type="button" title="Hapus" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
             </div>
           </div>
@@ -753,7 +861,7 @@ CREATE TABLE habit_logs (
       `;
 
       if (state.habits.length === 0) {
-        bodyEl.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-sm text-slate-500">Belum ada habit untuk ditampilkan.</td></tr>`;
+        bodyEl.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-sm text-slate-500">Belum ada habit.</td></tr>`;
         return;
       }
 
@@ -763,169 +871,223 @@ CREATE TABLE habit_logs (
         const { current } = calculateStreaks(h.id);
 
         return `
-          <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition">
+          <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition">
             <td class="py-3.5 pr-4">
-              <p class="font-semibold text-sm">${h.name}</p>
-              <span class="text-[11px] ${c.text}">${h.category}</span>
+              <div class="flex items-center gap-2.5">
+                <span class="text-lg">${h.emoji || '✨'}</span>
+                <div>
+                  <p class="font-semibold text-sm">${h.name}</p>
+                  <span class="text-[11px] ${c.text}">${h.category}</span>
+                </div>
+              </div>
             </td>
             ${days.map(d => {
               const done = logs.includes(d.iso);
               return `
                 <td class="py-3.5 px-2 text-center">
                   <button onclick="toggleHabitLog('${h.id}', '${d.iso}')" type="button"
-                    class="w-7 h-7 mx-auto rounded-lg flex items-center justify-center transition ${done ? `${c.bg} text-white shadow-sm` : 'bg-slate-100 dark:bg-slate-800 text-transparent hover:bg-slate-200 dark:hover:bg-slate-700'}">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                    class="w-8 h-8 mx-auto rounded-xl flex items-center justify-center transition active:scale-90 ${done ? `${c.bg} text-white shadow-sm` : 'bg-slate-100 dark:bg-slate-800 text-transparent hover:bg-slate-200 dark:hover:bg-slate-700'}">
+                    <i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>
                   </button>
                 </td>
               `;
             }).join('')}
-            <td class="py-3.5 pl-4 text-right font-semibold text-sm text-amber-500">
-              🔥 ${current}
-            </td>
+            <td class="py-3.5 pl-4 text-right font-bold text-sm text-amber-500">🔥 ${current}</td>
           </tr>
         `;
       }).join('');
     }
 
-    function updateModeUI() {
-      const badge = document.getElementById('modeBadge');
-      const btnLocal = document.getElementById('btnModeLocal');
-      const btnSupa = document.getElementById('btnModeSupabase');
+    function renderAnalytics() {
+      const days = getLast7Days();
+      const labels = days.map(d => `${d.label} ${d.dateNum}`);
+      const dataCounts = days.map(d => {
+        let count = 0;
+        state.habits.forEach(h => {
+          if ((state.logs[h.id] || []).includes(d.iso)) count++;
+        });
+        return count;
+      });
 
-      if (state.settings.mode === 'supabase') {
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-500 inline-block"></span> Mode Supabase`;
-        btnSupa.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm transition';
-        btnLocal.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 transition';
-      } else {
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Mode Lokal`;
-        btnLocal.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition';
-        btnSupa.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 transition';
+      const ctx = document.getElementById('weeklyChart').getContext('2d');
+      const isDark = document.documentElement.classList.contains('dark');
+      const gridColor = isDark ? 'rgba(148, 163, 184, 0.1)' : 'rgba(148, 163, 184, 0.2)';
+      const textColor = isDark ? '#94a3b8' : '#64748b';
+
+      if (state.chartInstance) {
+        state.chartInstance.destroy();
       }
+
+      state.chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Habit Selesai',
+            data: dataCounts,
+            backgroundColor: 'rgba(99, 102, 241, 0.85)',
+            borderRadius: 8,
+            borderSkipped: false,
+            barThickness: 28
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { stepSize: 1, color: textColor },
+              grid: { color: gridColor }
+            },
+            x: {
+              ticks: { color: textColor },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+
+      // Performa Kategori
+      const catList = document.getElementById('categoryAnalyticsList');
+      const categories = ['Ibadah', 'Kesehatan', 'Produktivitas', 'Belajar', 'Keuangan'];
+      catList.innerHTML = categories.map(cat => {
+        const catHabits = state.habits.filter(h => h.category === cat);
+        const possible = catHabits.length * 7;
+        let done = 0;
+        catHabits.forEach(h => {
+          const logs = state.logs[h.id] || [];
+          days.forEach(d => { if (logs.includes(d.iso)) done++; });
+        });
+        const pct = possible > 0 ? Math.round((done / possible) * 100) : 0;
+
+        return `
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span>${cat}</span>
+              <span class="text-indigo-600 dark:text-indigo-400">${pct}%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-indigo-500 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderAll() {
-      renderStats();
-      renderChecklist();
+      renderStatsAndGamification();
+      renderTodayList();
       renderWeeklyGrid();
-      updateModeUI();
+      if (state.activeTab === 'analytics') renderAnalytics();
+      lucide.createIcons();
     }
 
     // ==========================================
-    // 7. MODAL & EVENT LISTENERS
+    // 7. MODAL HELPERS & EVENTS
     // ==========================================
-    function openHabitModal() {
-      document.getElementById('habitModalTitle').textContent = 'Tambah Habit Baru';
-      document.getElementById('habitForm').reset();
-      document.getElementById('habitIdInput').value = '';
-      selectColor('indigo');
-      const modal = document.getElementById('habitModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function openEditModal(id) {
-      const habit = state.habits.find(h => h.id === id);
-      if (!habit) return;
-      document.getElementById('habitModalTitle').textContent = 'Edit Habit';
-      document.getElementById('habitIdInput').value = habit.id;
-      document.getElementById('habitNameInput').value = habit.name;
-      document.getElementById('habitCategoryInput').value = habit.category;
-      document.getElementById('habitTargetInput').value = habit.target;
-      selectColor(habit.color);
-      const modal = document.getElementById('habitModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeHabitModal() {
-      const modal = document.getElementById('habitModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function openConfirmModal(id) {
-      state.deleteTargetId = id;
-      const modal = document.getElementById('confirmModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeConfirmModal() {
-      state.deleteTargetId = null;
-      const modal = document.getElementById('confirmModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
     function selectColor(color) {
       document.getElementById('habitColorInput').value = color;
       document.querySelectorAll('.color-btn').forEach(btn => {
         if (btn.dataset.color === color) {
-          btn.classList.add('ring-2', 'ring-offset-2', 'dark:ring-offset-slate-900', `ring-${color}-500`);
+          btn.classList.add('ring-2', 'ring-offset-2', 'dark:ring-offset-slate-900', COLOR_MAP[color].ring);
         } else {
           btn.classList.remove('ring-2', 'ring-offset-2', 'dark:ring-offset-slate-900', 'ring-indigo-500', 'ring-emerald-500', 'ring-amber-500', 'ring-rose-500', 'ring-sky-500', 'ring-violet-500');
         }
       });
     }
 
-    // ==========================================
-    // 8. INISIALISASI APLIKASI
-    // ==========================================
+    function openHabitModal() {
+      document.getElementById('habitModalTitle').textContent = 'Tambah Habit Baru';
+      document.getElementById('habitForm').reset();
+      document.getElementById('habitIdInput').value = '';
+      selectColor('indigo');
+      document.getElementById('habitModal').classList.replace('hidden', 'flex');
+    }
+
+    function openEditModal(id) {
+      const h = state.habits.find(item => item.id === id);
+      if (!h) return;
+      document.getElementById('habitModalTitle').textContent = 'Edit Habit';
+      document.getElementById('habitIdInput').value = h.id;
+      document.getElementById('habitNameInput').value = h.name;
+      document.getElementById('habitEmojiInput').value = h.emoji || '✨';
+      document.getElementById('habitCategoryInput').value = h.category;
+      document.getElementById('habitTargetInput').value = h.target;
+      selectColor(h.color);
+      document.getElementById('habitModal').classList.replace('hidden', 'flex');
+    }
+
+    function closeHabitModal() {
+      document.getElementById('habitModal').classList.replace('flex', 'hidden');
+    }
+
+    function openConfirmModal(id) {
+      state.deleteTargetId = id;
+      document.getElementById('confirmModal').classList.replace('hidden', 'flex');
+    }
+
+    function closeConfirmModal() {
+      state.deleteTargetId = null;
+      document.getElementById('confirmModal').classList.replace('flex', 'hidden');
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
-      // Tema
-      const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+      // Theme init
+      const savedTheme = localStorage.getItem(LOCAL_KEYS.THEME);
       if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
         document.documentElement.classList.add('dark');
       }
 
-      document.getElementById('todayDateText').textContent = formatTodayIndonesian();
-      loadFromLocal();
-      initSupabaseClient();
-      renderAll();
+      updateGreetingAndDate();
+      lucide.createIcons();
+      initData();
 
       // Theme Toggle
       document.getElementById('themeToggleBtn').addEventListener('click', () => {
         const isDark = document.documentElement.classList.toggle('dark');
-        localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+        localStorage.setItem(LOCAL_KEYS.THEME, isDark ? 'dark' : 'light');
+        if (state.activeTab === 'analytics') renderAnalytics();
       });
 
-      // Tabs
-      document.getElementById('tabChecklist').addEventListener('click', () => {
-        state.activeTab = 'checklist';
-        document.getElementById('checklistView').classList.remove('hidden');
-        document.getElementById('weeklyView').classList.add('hidden');
-        document.getElementById('tabChecklist').classList.add('border-indigo-600', 'text-indigo-600', 'dark:text-indigo-400');
-        document.getElementById('tabChecklist').classList.remove('border-transparent', 'text-slate-500');
-        document.getElementById('tabWeekly').classList.remove('border-indigo-600', 'text-indigo-600', 'dark:text-indigo-400');
-        document.getElementById('tabWeekly').classList.add('border-transparent', 'text-slate-500');
+      // Tabs Navigation
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          state.activeTab = target;
+
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            b.classList.remove('border-indigo-600', 'text-indigo-600', 'dark:text-indigo-400');
+            b.classList.add('border-transparent', 'text-slate-500');
+          });
+          btn.classList.add('border-indigo-600', 'text-indigo-600', 'dark:text-indigo-400');
+          btn.classList.remove('border-transparent', 'text-slate-500');
+
+          ['today', 'weekly', 'analytics'].forEach(t => {
+            document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== target);
+          });
+
+          if (target === 'analytics') renderAnalytics();
+        });
       });
 
-      document.getElementById('tabWeekly').addEventListener('click', () => {
-        state.activeTab = 'weekly';
-        document.getElementById('weeklyView').classList.remove('hidden');
-        document.getElementById('checklistView').classList.add('hidden');
-        document.getElementById('tabWeekly').classList.add('border-indigo-600', 'text-indigo-600', 'dark:text-indigo-400');
-        document.getElementById('tabWeekly').classList.remove('border-transparent', 'text-slate-500');
-        document.getElementById('tabChecklist').classList.remove('border-indigo-600', 'text-indigo-600', 'dark:text-indigo-400');
-        document.getElementById('tabChecklist').classList.add('border-transparent', 'text-slate-500');
+      // Category Filters
+      document.querySelectorAll('.cat-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedCategory = btn.dataset.cat;
+          document.querySelectorAll('.cat-filter-btn').forEach(b => {
+            b.className = 'cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex-shrink-0';
+          });
+          btn.className = 'cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition flex-shrink-0';
+          renderTodayList();
+          lucide.createIcons();
+        });
       });
 
-      // Filter
-      document.getElementById('filterAllBtn').addEventListener('click', () => {
-        state.filter = 'all';
-        document.getElementById('filterAllBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition';
-        document.getElementById('filterPendingBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
-        renderChecklist();
-      });
-
-      document.getElementById('filterPendingBtn').addEventListener('click', () => {
-        state.filter = 'pending';
-        document.getElementById('filterPendingBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition';
-        document.getElementById('filterAllBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
-        renderChecklist();
-      });
-
-      // Habit Modal
+      // Modals
       document.getElementById('openAddModalBtn').addEventListener('click', openHabitModal);
       document.getElementById('closeHabitModalBtn').addEventListener('click', closeHabitModal);
       document.getElementById('cancelHabitBtn').addEventListener('click', closeHabitModal);
@@ -935,59 +1097,22 @@ CREATE TABLE habit_logs (
         btn.addEventListener('click', () => selectColor(btn.dataset.color));
       });
 
-      // Confirm Delete Modal
       document.getElementById('cancelDeleteBtn').addEventListener('click', closeConfirmModal);
       document.getElementById('confirmDeleteBtn').addEventListener('click', confirmDeleteHabit);
 
-      // Settings Modal
-      const settingsModal = document.getElementById('settingsModal');
-      document.getElementById('openSettingsBtn').addEventListener('click', () => {
-        document.getElementById('supabaseUrlInput').value = state.settings.supabaseUrl || '';
-        document.getElementById('supabaseKeyInput').value = state.settings.supabaseKey || '';
-        updateModeUI();
-        settingsModal.classList.remove('hidden');
-        settingsModal.classList.add('flex');
-      });
+      // SQL Modal
+      const sqlModal = document.getElementById('sqlModal');
+      document.getElementById('openSqlModalBtn').addEventListener('click', () => sqlModal.classList.replace('hidden', 'flex'));
+      document.getElementById('closeSqlModalBtn').addEventListener('click', () => sqlModal.classList.replace('flex', 'hidden'));
 
-      document.getElementById('closeSettingsBtn').addEventListener('click', () => {
-        settingsModal.classList.add('hidden');
-        settingsModal.classList.remove('flex');
-      });
-
-      document.getElementById('btnModeLocal').addEventListener('click', () => {
-        state.settings.mode = 'local';
-        saveToLocal();
-        updateModeUI();
-        showToast('Beralih ke Mode Lokal');
-      });
-
-      document.getElementById('btnModeSupabase').addEventListener('click', () => {
-        state.settings.mode = 'supabase';
-        saveToLocal();
-        initSupabaseClient();
-        updateModeUI();
-        showToast('Beralih ke Mode Supabase');
-      });
-
-      document.getElementById('saveSupabaseBtn').addEventListener('click', () => {
-        state.settings.supabaseUrl = document.getElementById('supabaseUrlInput').value.trim();
-        state.settings.supabaseKey = document.getElementById('supabaseKeyInput').value.trim();
-        saveToLocal();
-        const ok = initSupabaseClient();
-        showToast(ok ? 'Konfigurasi Supabase disimpan' : 'URL atau Key tidak valid');
-      });
-
-      document.getElementById('syncNowBtn').addEventListener('click', syncFromSupabase);
-
-      // Copy SQL
       document.getElementById('copySqlBtn').addEventListener('click', () => {
         const sqlText = document.getElementById('sqlSchemaCode').textContent;
-        const textarea = document.createElement('textarea');
-        textarea.value = sqlText;
-        document.body.appendChild(textarea);
-        textarea.select();
+        const ta = document.createElement('textarea');
+        ta.value = sqlText;
+        document.body.appendChild(ta);
+        ta.select();
         document.execCommand('copy');
-        document.body.removeChild(textarea);
+        document.body.removeChild(ta);
         showToast('Skema SQL disalin ke clipboard');
       });
     });
