@@ -2,467 +2,1520 @@
 <html lang="id" class="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>HabitKu — Pelacak Kebiasaan Modern</title>
-  
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Google Fonts: Amiri & Scheherazade New untuk teks Arab -->
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet" />
-  <!-- Supabase JS v2 -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <!-- Canvas Confetti -->
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-          },
-        },
-      },
-    };
-  </script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M19 33.5L28 42.5L46 23.5' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='47' cy='17' r='5' fill='%23fbbf24'/%3E%3C/svg%3E" />
 
   <style>
-    /* Custom subtle animations & scrollbar */
-    @keyframes popIn {
-      0% { transform: scale(0.92); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
+    /* =========================================================================
+       SISTEM DESAIN & UTILITAS CSS MURNI (TANPA KETERGANTUNGAN CDN EKSTERNAL)
+       ========================================================================= */
+    :root {
+      --bg-page: #f6f7fb;
+      --bg-card: rgba(255, 255, 255, 0.94);
+      --bg-subtle: #f1f5f9;
+      --bg-input: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 35px -10px rgba(15, 23, 42, 0.16);
     }
-    .animate-pop {
-      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
+    html.dark {
+      --bg-page: #020617;
+      --bg-card: rgba(15, 23, 42, 0.9);
+      --bg-subtle: #0f172a;
+      --bg-input: #020617;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #1e293b;
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --emerald: #34d399;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --rose: #fb7185;
+      --rose-soft: rgba(244, 63, 94, 0.14);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+      --shadow-lg: 0 20px 35px -10px rgba(0, 0, 0, 0.7);
     }
-    .glass-card {
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+
+    *, *::before, *::after {
+      box-sizing: border-box;
     }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
     .font-arabic {
-      font-family: 'Amiri', serif;
+      font-family: "Amiri", "Scheherazade New", "Traditional Arabic", "Geeza Pro", serif;
       line-height: 2.1;
     }
-    .progress-ring-circle {
-      transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-      transform: rotate(-90deg);
-      transform-origin: 50% 50%;
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
     }
-    /* Pastikan canvas confetti tidak pernah menghalangi klik */
-    canvas {
-      max-width: 100%;
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Animasi */
+    @keyframes popIn {
+      0% { transform: scale(0.95) translateY(8px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    @keyframes sheetUp {
+      0% { transform: translateY(100%); opacity: 0.7; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .animate-sheet {
+      animation: sheetUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Dekorasi Latar */
+    .bg-blobs {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .blob-1 {
+      position: absolute;
+      top: -9rem;
+      right: -9rem;
+      width: 22rem;
+      height: 22rem;
+      border-radius: 9999px;
+      background: rgba(99, 102, 241, 0.12);
+      filter: blur(56px);
+    }
+    .blob-2 {
+      position: absolute;
+      top: 35%;
+      left: -9rem;
+      width: 22rem;
+      height: 22rem;
+      border-radius: 9999px;
+      background: rgba(16, 185, 129, 0.12);
+      filter: blur(56px);
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-color);
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 1rem;
+      height: 4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.625rem;
+    }
+    @media (min-width: 640px) {
+      .header-inner { padding: 0 1.5rem; }
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 0.95rem;
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #10b981 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px -3px rgba(79, 70, 229, 0.35);
+      flex-shrink: 0;
+    }
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .brand-title {
+      font-size: 1.125rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      color: var(--text-main);
+    }
+    .brand-dot {
+      width: 0.4rem;
+      height: 0.4rem;
+      border-radius: 9999px;
+      background: #10b981;
+      flex-shrink: 0;
+    }
+    .brand-sub {
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Desktop Nav */
+    .desktop-nav {
+      display: none;
+      align-items: center;
+      gap: 0.25rem;
+      background: var(--bg-subtle);
+      padding: 0.25rem;
+      border-radius: 1rem;
+      border: 1px solid var(--border-color);
+    }
+    @media (min-width: 768px) {
+      .desktop-nav { display: flex; }
+    }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.75rem;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .tab-btn:hover { color: var(--text-main); }
+    .tab-btn.active {
+      background: var(--bg-input);
+      color: var(--primary);
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 0.9rem;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .icon-btn:hover { background: var(--bg-subtle); }
+    .icon-btn:active { transform: scale(0.95); }
+
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.375rem;
+      min-height: 2.75rem;
+      padding: 0.55rem 1rem;
+      border-radius: 0.9rem;
+      border: none;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #ffffff;
+      font-size: 0.875rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 14px -4px rgba(79, 70, 229, 0.4);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .primary-btn:hover { opacity: 0.95; }
+    .primary-btn:active { transform: scale(0.96); }
+
+    .desktop-add-btn { display: none; }
+    @media (min-width: 768px) {
+      .desktop-add-btn { display: inline-flex; }
+    }
+
+    /* Main Container */
+    .main-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1rem 0.875rem calc(5.75rem + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    @media (min-width: 640px) {
+      .main-container {
+        padding: 1.5rem 1.5rem calc(5.75rem + env(safe-area-inset-bottom, 0px));
+        gap: 1.35rem;
+      }
+    }
+    @media (min-width: 768px) {
+      .main-container {
+        padding-bottom: 2.5rem;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-color);
+      border-radius: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Hero Section */
+    .hero-card {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    @media (min-width: 640px) {
+      .hero-card { padding: 1.5rem; gap: 1.25rem; }
+    }
+
+    .hero-top {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    @media (min-width: 1024px) {
+      .hero-top {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 0.75rem;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .salam-text {
+      margin: 0;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--emerald);
+    }
+
+    .greeting-title {
+      margin: 0.15rem 0 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+    }
+    @media (min-width: 640px) {
+      .greeting-title { font-size: 1.75rem; }
+    }
+
+    .greeting-sub {
+      margin: 0.25rem 0 0;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .level-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 1.15rem;
+      padding: 0.875rem 1rem;
+      width: 100%;
+    }
+    @media (min-width: 1024px) {
+      .level-box { width: 20rem; flex-shrink: 0; }
+    }
+
+    .level-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .level-info {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-width: 0;
+    }
+    .trophy-badge {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 0.75rem;
+      background: var(--amber-soft);
+      color: var(--amber);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .level-num {
+      margin: 0;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+    .level-rank {
+      margin: 0;
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .xp-val {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+    .progress-track {
+      width: 100%;
+      height: 0.6rem;
+      background: var(--border-color);
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #6366f1, #f59e0b);
+      border-radius: 9999px;
+      transition: width 0.45s ease;
+    }
+    .xp-hint {
+      margin: 0.35rem 0 0;
+      font-size: 0.625rem;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    /* Kartu Motivasi Harian */
+    .motivation-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 1.15rem;
+      padding: 0.875rem 1rem;
+    }
+    @media (min-width: 640px) {
+      .motivation-card { padding: 1.15rem 1.25rem; }
+    }
+    .motivation-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+    }
+    .motivation-tag-group {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-width: 0;
+    }
+    .motivation-badge {
+      padding: 0.2rem 0.6rem;
+      border-radius: 9999px;
+      background: #059669;
+      color: #ffffff;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .motivation-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ghost-btn {
+      min-height: 2.5rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .ghost-btn:hover { background: var(--bg-subtle); }
+    .ghost-btn:active { transform: scale(0.96); }
+
+    .arabic-text {
+      margin: 0 0 0.45rem;
+      font-size: 1.2rem;
+      text-align: right;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+    @media (min-width: 640px) {
+      .arabic-text { font-size: 1.5rem; }
+    }
+    .translation-text {
+      margin: 0;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+    @media (min-width: 640px) {
+      .translation-text { font-size: 0.875rem; }
+    }
+    .source-text {
+      margin: 0.45rem 0 0;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--emerald);
+    }
+
+    /* Stats Bento Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+    @media (min-width: 1024px) {
+      .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+    }
+    .stat-card {
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+    @media (min-width: 640px) {
+      .stat-card { padding: 1.25rem; }
+    }
+    .stat-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .stat-label {
+      margin: 0;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .stat-value {
+      margin: 0.25rem 0 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+    @media (min-width: 640px) {
+      .stat-value { font-size: 1.85rem; }
+    }
+    .stat-sub {
+      margin: 0.2rem 0 0;
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Workspace Container */
+    .workspace-card {
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    @media (min-width: 640px) {
+      .workspace-card { padding: 1.5rem; gap: 1.5rem; }
+    }
+
+    /* Category Pills */
+    .category-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding-bottom: 0.25rem;
+      scrollbar-width: none;
+    }
+    .category-bar::-webkit-scrollbar { display: none; }
+
+    .cat-pill {
+      min-height: 2.35rem;
+      padding: 0.4rem 0.9rem;
+      border-radius: 0.85rem;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .cat-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    /* Habit Checklist Items */
+    .habit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .habit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 0.75rem;
+      border-radius: 1.15rem;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      transition: all 0.18s ease;
+      min-width: 0;
+    }
+    .habit-row.is-done {
+      background: var(--bg-subtle);
+      opacity: 0.88;
+    }
+    .habit-left {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 0;
+      flex: 1;
+    }
+    .toggle-btn {
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 0.9rem;
+      border: 2px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.14s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .toggle-btn:active { transform: scale(0.9); }
+    .toggle-btn.done {
+      border-color: transparent;
+      color: #ffffff;
+    }
+    .habit-emoji {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 0.75rem;
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+    .habit-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .habit-name {
+      margin: 0;
+      font-size: 0.875rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @media (min-width: 640px) {
+      .habit-name { font-size: 1rem; }
+    }
+    .habit-name.done {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+    .habit-tags {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-top: 0.2rem;
+      flex-wrap: wrap;
+    }
+    .cat-badge {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      padding: 0.1rem 0.5rem;
+      border-radius: 0.45rem;
+      background: var(--bg-subtle);
+      color: var(--primary);
+    }
+    .streak-tag {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      color: var(--amber);
+    }
+    .habit-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.2rem;
+      flex-shrink: 0;
+    }
+    .action-icon-btn {
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 0.75rem;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .action-icon-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+    .action-icon-btn.danger:hover {
+      background: var(--rose-soft);
+      color: var(--rose);
+    }
+
+    /* Bagian Ringkas "Hari Ini Ngapain Aja" (+ / ✓) */
+    .plus-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 1.25rem;
+      padding: 0.9rem;
+    }
+    @media (min-width: 640px) {
+      .plus-box { padding: 1.25rem; }
+    }
+    .plus-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+    .plus-title {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .plus-sub {
+      margin: 0.1rem 0 0;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .plus-summary-pill {
+      padding: 0.25rem 0.65rem;
+      border-radius: 0.75rem;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+    .plus-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+    @media (min-width: 768px) {
+      .plus-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    }
+    .plus-col {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 1rem;
+      padding: 0.8rem;
+    }
+    .plus-col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.6rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .count-chip {
+      padding: 0.1rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.6875rem;
+      font-weight: 800;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+    .plus-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.45rem 0.65rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      margin-bottom: 0.45rem;
+      min-width: 0;
+    }
+    .plus-item:last-child { margin-bottom: 0; }
+    .plus-item-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mini-sign-btn {
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 0.75rem;
+      border: none;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.14s ease;
+    }
+    .mini-sign-btn:active { transform: scale(0.9); }
+    .mini-sign-btn.add { background: #4f46e5; }
+    .mini-sign-btn.done { background: #059669; }
+
+    /* Charts Layout */
+    .charts-two-col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+    }
+    @media (min-width: 1024px) {
+      .charts-two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    }
+    .chart-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 1.15rem;
+      padding: 0.9rem;
+      min-width: 0;
+    }
+    .chart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .chart-title {
+      margin: 0;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 12.5rem;
+    }
+    .canvas-wrap canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+
+    /* Weekly Table */
+    .table-scroll {
+      overflow-x: auto;
+      width: 100%;
+    }
+    .weekly-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+      text-align: left;
+    }
+    .weekly-table th, .weekly-table td {
+      padding: 0.75rem 0.45rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .week-cell-btn {
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .week-cell-btn.done {
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    /* Analytics Tab */
+    .analytics-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .analytics-top-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    @media (min-width: 1024px) {
+      .analytics-top-grid { grid-template-columns: 2fr 1fr; }
+    }
+    .range-group {
+      display: inline-flex;
+      background: var(--border-color);
+      padding: 0.2rem;
+      border-radius: 0.75rem;
+      gap: 0.15rem;
+    }
+    .range-btn {
+      min-height: 2.5rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 0.6rem;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .range-btn.active {
+      background: var(--bg-input);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cat-progress-list {
+      margin-top: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      max-height: 11rem;
+      overflow-y: auto;
+    }
+    .cat-prog-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .breakdown-panel {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 1.25rem;
+      padding: 1rem;
+    }
+    @media (min-width: 640px) {
+      .breakdown-panel { padding: 1.25rem; }
+    }
+    .breakdown-head {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 1rem;
+    }
+    @media (min-width: 640px) {
+      .breakdown-head {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    @media (min-width: 1024px) {
+      .breakdown-grid { grid-template-columns: 5fr 7fr; }
+    }
+    .breakdown-lists {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+    }
+    @media (min-width: 768px) {
+      .breakdown-lists { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    /* Form & Select */
+    .form-group { margin-bottom: 0.85rem; }
+    .form-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+    .form-control {
+      width: 100%;
+      min-height: 2.75rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 1rem;
+      outline: none;
+    }
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+    .color-swatch {
+      width: 2.35rem;
+      height: 2.35rem;
+      border-radius: 9999px;
+      border: 3px solid transparent;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+    .color-swatch.selected {
+      border-color: var(--text-main);
+      transform: scale(1.1);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.62);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 1rem;
+      }
+    }
+    .modal-sheet {
+      width: 100%;
+      max-width: 28rem;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 1.5rem 1.5rem 0 0;
+      box-shadow: var(--shadow-lg);
+      padding: 1.15rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    }
+    @media (min-width: 640px) {
+      .modal-sheet {
+        border-radius: 1.5rem;
+        padding: 1.5rem;
+      }
+    }
+    .confirm-sheet {
+      max-width: 24rem;
+      border-radius: 1.5rem;
+      margin: auto;
+      text-align: center;
+    }
+
+    /* Bottom Nav Mobile */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      inset-inline: 0;
+      z-index: 30;
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-color);
+      padding: 0.35rem 0.5rem calc(0.45rem + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.08);
+    }
+    @media (min-width: 768px) {
+      .bottom-nav { display: none; }
+    }
+    .bottom-nav-grid {
+      max-width: 32rem;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.25rem;
+    }
+    .mobile-nav-btn {
+      min-height: 3rem;
+      border: none;
+      border-radius: 0.9rem;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.15rem;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mobile-nav-btn.active {
+      background: var(--bg-subtle);
+      color: var(--primary);
+      font-weight: 800;
+    }
+    .mobile-add-nav-btn {
+      min-height: 3rem;
+      border: none;
+      border-radius: 0.9rem;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.15rem;
+      font-size: 0.6875rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast-box {
+      position: fixed;
+      bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+      left: 1rem;
+      right: 1rem;
+      z-index: 60;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 0.75rem 1rem;
+      border-radius: 1rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      pointer-events: none;
+    }
+    @media (min-width: 768px) {
+      .toast-box {
+        bottom: 1.5rem;
+        left: auto;
+        right: 1.5rem;
+        max-width: 26rem;
+      }
+    }
+    html.dark .toast-box {
+      background: #f8fafc;
+      color: #0f172a;
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased min-h-screen transition-colors duration-300 selection:bg-indigo-500 selection:text-white">
-
-  <!-- Background Decorative Blobs -->
-  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
-    <div class="absolute -top-40 -right-40 w-96 h-96 rounded-full bg-indigo-400/10 dark:bg-indigo-600/10 blur-3xl"></div>
-    <div class="absolute top-1/3 -left-40 w-96 h-96 rounded-full bg-emerald-400/10 dark:bg-emerald-600/10 blur-3xl"></div>
+<body>
+  <div class="bg-blobs">
+    <div class="blob-1"></div>
+    <div class="blob-2"></div>
   </div>
 
-  <!-- Navbar -->
-  <header class="sticky top-0 z-30 bg-white/75 dark:bg-slate-900/75 glass-card border-b border-slate-200/80 dark:border-slate-800/80">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-      <!-- Brand & Status -->
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/25">
-          <i data-lucide="check-check" class="w-5 h-5"></i>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-box">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+            <rect x="3" y="3" width="26" height="26" rx="8" fill="rgba(255,255,255,0.16)" />
+            <path d="M10 16.5L14 20.5L22.5 11.5" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="24" cy="8" r="2.5" fill="#fbbf24" />
+          </svg>
         </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-lg font-extrabold tracking-tight leading-none">HabitKu</h1>
-            <span id="statusBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">
-              <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-              Menghubungkan...
-            </span>
+        <div style="min-width:0;">
+          <div class="brand-title-row">
+            <span class="brand-title">HabitKu</span>
+            <span class="brand-dot"></span>
           </div>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 hidden sm:block">Bangun kebiasaan baik setiap hari</p>
+          <div class="brand-sub">Jurnal Kebiasaan &amp; Istiqamah Harian</div>
         </div>
       </div>
 
-      <!-- Right Actions -->
-      <div class="flex items-center gap-2">
-        <!-- Theme Toggle -->
-        <button id="themeToggleBtn" type="button" aria-label="Ubah Tema" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
-          <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
-        </button>
+      <nav class="desktop-nav" aria-label="Navigasi Utama">
+        <button type="button" data-tab="today" class="tab-btn active" id="desktopTabToday"></button>
+        <button type="button" data-tab="weekly" class="tab-btn" id="desktopTabWeekly"></button>
+        <button type="button" data-tab="analytics" class="tab-btn" id="desktopTabAnalytics"></button>
+      </nav>
 
-        <!-- Skema SQL Button -->
-        <button id="openSqlModalBtn" type="button" class="p-2.5 sm:px-3 sm:py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-1.5 text-xs font-semibold">
-          <i data-lucide="database" class="w-4 h-4"></i>
-          <span class="hidden sm:inline">Skema SQL</span>
-        </button>
-
-        <!-- Add Habit Button -->
-        <button id="openAddModalBtn" type="button" class="px-3.5 sm:px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-xs sm:text-sm font-semibold shadow-md shadow-indigo-500/25 transition flex items-center gap-1.5 active:scale-95">
-          <i data-lucide="plus" class="w-4 h-4"></i>
-          <span>Tambah Habit</span>
-        </button>
+      <div class="header-actions">
+        <button type="button" id="themeToggleBtn" class="icon-btn" aria-label="Ganti Tema Gelap atau Terang"></button>
+        <button type="button" id="openAddModalBtn" class="primary-btn desktop-add-btn"></button>
       </div>
     </div>
   </header>
 
-  <!-- Main Container -->
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-
-    <!-- Hero Greeting & Gamification XP Bar -->
-    <section class="bg-white/80 dark:bg-slate-900/80 glass-card border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-5 sm:p-6 shadow-sm space-y-5">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
-        <div>
-          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 text-xs font-semibold mb-2">
-            <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
-            <span id="todayDateText">Memuat tanggal...</span>
+  <main class="main-container">
+    <!-- Hero & Motivasi Harian -->
+    <section class="card hero-card">
+      <div class="hero-top">
+        <div style="min-width:0;">
+          <div class="date-pill">
+            <span id="datePillIcon"></span>
+            <span id="todayDateText" class="tabular-nums">Memuat tanggal...</span>
           </div>
-          <p class="text-sm sm:text-base font-bold text-emerald-700 dark:text-emerald-400">Assalamu'alaikum warahmatullahi wabarakatuh</p>
-          <h2 id="greetingText" class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">Selamat Datang! 👋</h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Konsistensi kecil setiap hari menghasilkan perubahan besar.</p>
+          <p class="salam-text">Assalamu'alaikum warahmatullahi wabarakatuh</p>
+          <h1 id="greetingText" class="greeting-title">Selamat Datang!</h1>
+          <p class="greeting-sub">Konsistensi kecil setiap hari membangun kebiasaan besar yang bermakna.</p>
         </div>
 
-        <!-- Gamification Level Card -->
-        <div class="bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 min-w-[260px] sm:min-w-[300px]">
-          <div class="flex items-center justify-between mb-2">
-            <div class="flex items-center gap-2">
-              <div class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-sm">
-                <i data-lucide="trophy" class="w-4 h-4"></i>
-              </div>
-              <div>
-                <p class="text-xs font-bold text-slate-800 dark:text-slate-200">Level <span id="xpLevel">1</span></p>
-                <p id="xpRankTitle" class="text-[11px] text-slate-500 dark:text-slate-400">Pemula Konsisten</p>
+        <div class="level-box">
+          <div class="level-header">
+            <div class="level-info">
+              <div class="trophy-badge" id="trophyIconBox"></div>
+              <div style="min-width:0;">
+                <p class="level-num tabular-nums">Level <span id="xpLevel">1</span></p>
+                <p id="xpRankTitle" class="level-rank">Pemula Istiqamah</p>
               </div>
             </div>
-            <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400"><span id="xpCurrent">0</span> XP</span>
+            <span class="xp-val tabular-nums"><span id="xpCurrent">0</span> XP</span>
           </div>
-          <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-            <div id="xpProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+          <div class="progress-track">
+            <div id="xpProgressBar" class="progress-fill"></div>
           </div>
-          <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1.5 text-right">+10 XP setiap habit selesai</p>
+          <p class="xp-hint tabular-nums">+10 XP setiap habit selesai</p>
         </div>
       </div>
 
-      <!-- Kartu Motivasi Harian: Ayat Al-Qur'an & Hadits Nabi -->
-      <div class="bg-gradient-to-br from-emerald-50/90 via-white to-indigo-50/70 dark:from-emerald-950/35 dark:via-slate-900/90 dark:to-indigo-950/35 border border-emerald-200/70 dark:border-emerald-800/50 rounded-2xl p-4 sm:p-5">
-        <div class="flex items-center justify-between gap-2 mb-3">
-          <div class="inline-flex items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white" id="motivationTypeBadge">Ayat Al-Qur'an</span>
-            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Motivasi Harian</span>
+      <div class="motivation-card">
+        <div class="motivation-top">
+          <div class="motivation-tag-group">
+            <span id="motivationTypeBadge" class="motivation-badge">Ayat Al-Qur'an</span>
+            <span class="motivation-label">Motivasi Harian</span>
           </div>
-          <button id="nextMotivationBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition shadow-2xs">
-            <i data-lucide="shuffle" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"></i>
-            <span>Ganti Kutipan</span>
+          <button type="button" id="nextMotivationBtn" class="ghost-btn">
+            <span id="shuffleIconBox"></span>
+            <span>Ganti</span>
           </button>
         </div>
-
-        <p id="motivationArabic" dir="rtl" class="font-arabic text-xl sm:text-2xl text-slate-900 dark:text-slate-100 text-right mb-2.5"></p>
-        <p id="motivationTranslation" class="text-sm font-medium text-slate-700 dark:text-slate-200 leading-relaxed"></p>
-        <p id="motivationSource" class="text-xs font-bold text-emerald-700 dark:text-emerald-400 mt-2"></p>
+        <p id="motivationArabic" dir="rtl" class="arabic-text font-arabic"></p>
+        <p id="motivationTranslation" class="translation-text"></p>
+        <p id="motivationSource" class="source-text"></p>
       </div>
     </section>
 
-    <!-- Bento Grid Statistik -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-      <!-- Card 1: Progress Hari Ini + Circular Ring -->
-      <div class="bg-white/80 dark:bg-slate-900/80 glass-card border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-4 sm:p-5 shadow-sm flex items-center justify-between gap-3">
-        <div>
-          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Hari Ini</p>
-          <p id="statTodayPercent" class="text-2xl sm:text-3xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-1">0%</p>
-          <p id="statTodayCount" class="text-xs text-slate-500 dark:text-slate-400 mt-1">0 dari 0 selesai</p>
-        </div>
-        <div class="relative w-14 h-14 flex-shrink-0">
-          <svg class="w-14 h-14" viewBox="0 0 60 60">
-            <circle class="text-slate-200 dark:text-slate-800" stroke-width="6" stroke="currentColor" fill="transparent" r="24" cx="30" cy="30" />
-            <circle id="todayProgressRing" class="text-indigo-600 dark:text-indigo-400 progress-ring-circle" stroke-width="6" stroke-linecap="round" stroke="currentColor" fill="transparent" r="24" cx="30" cy="30" stroke-dasharray="150.8" stroke-dashoffset="150.8" />
+    <!-- Bento Statistik -->
+    <section class="stats-grid">
+      <div class="card stat-card">
+        <div class="stat-top-row">
+          <div>
+            <p class="stat-label">Progres Hari Ini</p>
+            <p id="statTodayPercent" class="stat-value tabular-nums" style="color:var(--primary);">0%</p>
+            <p id="statTodayCount" class="stat-sub tabular-nums">0 dari 0 selesai</p>
+          </div>
+          <svg width="52" height="52" viewBox="0 0 56 56" style="flex-shrink:0;">
+            <circle cx="28" cy="28" r="22" fill="none" stroke="var(--border-color)" stroke-width="5.5" />
+            <circle id="todayProgressRing" cx="28" cy="28" r="22" fill="none" stroke="var(--primary)" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="138.23" stroke-dashoffset="138.23" transform="rotate(-90 28 28)" style="transition:stroke-dashoffset 0.45s ease;" />
           </svg>
         </div>
       </div>
 
-      <!-- Card 2: Current Streak -->
-      <div class="bg-white/80 dark:bg-slate-900/80 glass-card border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-4 sm:p-5 shadow-sm flex flex-col justify-between">
-        <div class="flex items-center justify-between">
-          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Streak Aktif</p>
-          <span class="p-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-500">
-            <i data-lucide="flame" class="w-4 h-4"></i>
-          </span>
+      <div class="card stat-card">
+        <div class="stat-top-row">
+          <p class="stat-label">Streak Aktif</p>
+          <span id="flameIconBox" style="color:var(--amber);"></span>
         </div>
-        <div class="mt-2">
-          <div class="flex items-baseline gap-1">
-            <p id="statCurrentStreak" class="text-2xl sm:text-3xl font-extrabold text-amber-500">0</p>
-            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">hari</span>
-          </div>
-          <p class="text-[11px] text-slate-400 mt-1">Tertinggi saat ini</p>
+        <div>
+          <p class="stat-value tabular-nums" style="color:var(--amber);"><span id="statCurrentStreak">0</span> <span style="font-size:0.8rem;font-weight:600;color:var(--text-muted);">hari</span></p>
+          <p class="stat-sub">Runtutan hari berturut-turut</p>
         </div>
       </div>
 
-      <!-- Card 3: Best Streak -->
-      <div class="bg-white/80 dark:bg-slate-900/80 glass-card border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-4 sm:p-5 shadow-sm flex flex-col justify-between">
-        <div class="flex items-center justify-between">
-          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Rekor Terbaik</p>
-          <span class="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-500">
-            <i data-lucide="award" class="w-4 h-4"></i>
-          </span>
+      <div class="card stat-card">
+        <div class="stat-top-row">
+          <p class="stat-label">Rekor Terbaik</p>
+          <span id="awardIconBox" style="color:var(--emerald);"></span>
         </div>
-        <div class="mt-2">
-          <div class="flex items-baseline gap-1">
-            <p id="statBestStreak" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">0</p>
-            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">hari</span>
-          </div>
-          <p class="text-[11px] text-slate-400 mt-1">Sepanjang masa</p>
+        <div>
+          <p class="stat-value tabular-nums" style="color:var(--emerald);"><span id="statBestStreak">0</span> <span style="font-size:0.8rem;font-weight:600;color:var(--text-muted);">hari</span></p>
+          <p class="stat-sub">Capaian terpanjang</p>
         </div>
       </div>
 
-      <!-- Card 4: Total Selesai -->
-      <div class="bg-white/80 dark:bg-slate-900/80 glass-card border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-4 sm:p-5 shadow-sm flex flex-col justify-between">
-        <div class="flex items-center justify-between">
-          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Total Selesai</p>
-          <span class="p-1.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-violet-500">
-            <i data-lucide="sparkles" class="w-4 h-4"></i>
-          </span>
+      <div class="card stat-card">
+        <div class="stat-top-row">
+          <p class="stat-label">Total Selesai</p>
+          <span id="sparkleIconBox" style="color:#8b5cf6;"></span>
         </div>
-        <div class="mt-2">
-          <div class="flex items-baseline gap-1">
-            <p id="statTotalDone" class="text-2xl sm:text-3xl font-extrabold text-violet-600 dark:text-violet-400">0</p>
-            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">kali</span>
-          </div>
-          <p class="text-[11px] text-slate-400 mt-1">Semua habit tercatat</p>
+        <div>
+          <p class="stat-value tabular-nums" style="color:#8b5cf6;"><span id="statTotalDone">0</span> <span style="font-size:0.8rem;font-weight:600;color:var(--text-muted);">kali</span></p>
+          <p class="stat-sub">Akumulasi habit tercatat</p>
         </div>
       </div>
     </section>
 
-    <!-- Main Workspace Tabs -->
-    <section class="bg-white/80 dark:bg-slate-900/80 glass-card border border-slate-200/80 dark:border-slate-800/80 rounded-3xl shadow-sm overflow-hidden">
-      <!-- Tab Navigation -->
-      <div class="border-b border-slate-200/80 dark:border-slate-800/80 px-4 sm:px-6 pt-3 flex items-center justify-between flex-wrap gap-3">
-        <div class="flex gap-2 sm:gap-6">
-          <button data-tab="today" class="tab-btn pb-3.5 px-1 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 flex items-center gap-2 transition">
-            <i data-lucide="list-checks" class="w-4 h-4"></i>
-            <span>Hari Ini</span>
-          </button>
-          <button data-tab="weekly" class="tab-btn pb-3.5 px-1 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 flex items-center gap-2 transition">
-            <i data-lucide="calendar-days" class="w-4 h-4"></i>
-            <span>Mingguan</span>
-          </button>
-          <button data-tab="analytics" class="tab-btn pb-3.5 px-1 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 flex items-center gap-2 transition">
-            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
-            <span>Analitik</span>
-          </button>
-        </div>
-      </div>
-
+    <!-- Workspace Utama -->
+    <section class="card workspace-card">
       <!-- TAB 1: HARI INI -->
-      <div id="tab-today" class="p-4 sm:p-6 space-y-6">
-        <!-- Filter Kategori -->
-        <div id="categoryFilters" class="flex items-center gap-2 overflow-x-auto pb-1">
-          <!-- Diisi dinamis oleh JS -->
-        </div>
+      <div id="tab-today" style="display:flex;flex-direction:column;gap:1.25rem;">
+        <div id="categoryFilters" class="category-bar"></div>
 
-        <!-- Daftar Habit Utama -->
-        <div id="checklistContainer" class="space-y-3">
-          <!-- Diisi oleh JS -->
-        </div>
+        <div id="checklistContainer" class="habit-list"></div>
 
-        <!-- Bagian Ringkas "Hari Ini Ngapain Aja" dengan Tanda (+) / Centang -->
-        <div class="bg-slate-50/90 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-sm sm:text-base font-extrabold flex items-center gap-2">
-                <i data-lucide="list-plus" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+        <!-- Ringkasan "Hari Ini Ngapain Aja" Pakai Tanda + dan ✓ -->
+        <div class="plus-box">
+          <div class="plus-header">
+            <div style="min-width:0;">
+              <h2 class="plus-title">
+                <span id="listPlusIconBox" style="color:var(--primary);"></span>
                 <span>Hari Ini Ngapain Aja</span>
-              </h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Klik tanda <strong>+</strong> untuk menandai selesai, atau klik <strong>✓</strong> untuk membatalkan</p>
+              </h2>
+              <p class="plus-sub">Ketuk <strong>+</strong> untuk menandai selesai, atau <strong>✓</strong> untuk membatalkan</p>
             </div>
-            <span id="todayPlusSummary" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">0/0</span>
+            <span id="todayPlusSummary" class="plus-summary-pill tabular-nums">0/0</span>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- Belum Dikerjakan: Tanda (+) -->
-            <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5">
-              <div class="flex items-center justify-between mb-2.5">
-                <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Rencana Hari Ini (+)</span>
-                <span id="plusTodoCount" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300">0</span>
+          <div class="plus-grid">
+            <div class="plus-col">
+              <div class="plus-col-head">
+                <span>Rencana Hari Ini (+)</span>
+                <span id="plusTodoCount" class="count-chip tabular-nums">0</span>
               </div>
-              <div id="todayPlusTodoList" class="space-y-2">
-                <!-- Diisi oleh JS -->
-              </div>
+              <div id="todayPlusTodoList"></div>
             </div>
 
-            <!-- Sudah Dikerjakan: Tanda (✓) -->
-            <div class="bg-white dark:bg-slate-900 border border-emerald-200/80 dark:border-emerald-900/50 rounded-2xl p-3.5">
-              <div class="flex items-center justify-between mb-2.5">
-                <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400">Sudah Dilakukan (✓)</span>
-                <span id="plusDoneCount" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">0</span>
+            <div class="plus-col">
+              <div class="plus-col-head">
+                <span style="color:var(--emerald);">Sudah Dilakukan (✓)</span>
+                <span id="plusDoneCount" class="count-chip tabular-nums">0</span>
               </div>
-              <div id="todayPlusDoneList" class="space-y-2">
-                <!-- Diisi oleh JS -->
-              </div>
+              <div id="todayPlusDoneList"></div>
             </div>
           </div>
         </div>
 
-        <!-- Ringkasan Grafik Langsung di Tab Hari Ini -->
-        <div class="pt-4 border-t border-slate-200/80 dark:border-slate-800/80 grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div class="bg-slate-50/80 dark:bg-slate-950/50 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4">
-            <div class="flex items-center justify-between mb-2">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Grafik Penyelesaian 7 Hari Terakhir</h3>
-              <span class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">Real-time</span>
+        <!-- Grafik Ringkas di Tab Hari Ini -->
+        <div class="charts-two-col">
+          <div class="chart-box">
+            <div class="chart-head">
+              <h3 class="chart-title">Performa 7 Hari Terakhir</h3>
+              <span style="font-size:0.7rem;font-weight:700;color:var(--primary);">7 Hari</span>
             </div>
-            <div class="h-48 w-full">
-              <canvas id="quickTrendChart"></canvas>
+            <div class="canvas-wrap">
+              <canvas id="quickTrendCanvas"></canvas>
             </div>
           </div>
 
-          <div class="bg-slate-50/80 dark:bg-slate-950/50 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4">
-            <div class="flex items-center justify-between mb-2">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Per Hari Ngapain Aja (Hari Ini)</h3>
-              <span id="quickTodaySummary" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">0 selesai</span>
+          <div class="chart-box">
+            <div class="chart-head">
+              <h3 class="chart-title">Aktivitas Hari Ini per Kategori</h3>
+              <span id="quickTodaySummary" class="tabular-nums" style="font-size:0.7rem;font-weight:800;color:var(--emerald);">0 selesai</span>
             </div>
-            <div class="h-48 w-full">
-              <canvas id="quickTodayCategoryChart"></canvas>
+            <div class="canvas-wrap">
+              <canvas id="quickCategoryCanvas"></canvas>
             </div>
           </div>
         </div>
       </div>
 
       <!-- TAB 2: MINGGUAN -->
-      <div id="tab-weekly" class="hidden p-4 sm:p-6 overflow-x-auto">
-        <table class="w-full text-left border-collapse min-w-[620px]">
-          <thead>
-            <tr id="weeklyTableHeader" class="border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400">
-              <!-- Diisi oleh JS -->
-            </tr>
-          </thead>
-          <tbody id="weeklyTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/70">
-            <!-- Diisi oleh JS -->
-          </tbody>
-        </table>
+      <div id="tab-weekly" class="hidden">
+        <div class="table-scroll">
+          <table class="weekly-table">
+            <thead>
+              <tr id="weeklyTableHeader" style="font-size:0.75rem;color:var(--text-muted);"></tr>
+            </thead>
+            <tbody id="weeklyTableBody"></tbody>
+          </table>
+        </div>
       </div>
 
       <!-- TAB 3: ANALITIK -->
-      <div id="tab-analytics" class="hidden p-4 sm:p-6 space-y-6">
-        <!-- Baris 1: Grafik Tren Harian (7 / 14 Hari) + Grafik Performa per Kategori -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div class="lg:col-span-2 bg-slate-50/70 dark:bg-slate-950/50 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <div id="tab-analytics" class="hidden analytics-stack">
+        <div class="analytics-top-grid">
+          <div class="chart-box" style="padding:1rem;">
+            <div class="chart-head" style="flex-wrap:wrap;margin-bottom:0.75rem;">
               <div>
-                <h3 class="text-sm font-bold">Tren Penyelesaian Harian</h3>
-                <p id="trendSubtitle" class="text-xs text-slate-500 dark:text-slate-400">Jumlah habit selesai & persentase 7 hari terakhir</p>
+                <h2 style="margin:0;font-size:0.9rem;font-weight:800;">Tren Penyelesaian Harian</h2>
+                <p id="trendSubtitle" style="margin:0.15rem 0 0;font-size:0.75rem;color:var(--text-muted);">Jumlah habit selesai &amp; persentase 7 hari terakhir</p>
               </div>
-              <div class="inline-flex rounded-xl bg-slate-200/80 dark:bg-slate-800 p-1 text-xs font-semibold">
-                <button type="button" data-range="7" class="range-btn px-3 py-1 rounded-lg bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition">7 Hari</button>
-                <button type="button" data-range="14" class="range-btn px-3 py-1 rounded-lg text-slate-600 dark:text-slate-300 transition">14 Hari</button>
+              <div class="range-group">
+                <button type="button" data-range="7" class="range-btn active">7 Hari</button>
+                <button type="button" data-range="14" class="range-btn">14 Hari</button>
               </div>
             </div>
-            <div class="h-64 w-full">
-              <canvas id="weeklyChart"></canvas>
+            <div class="canvas-wrap" style="height:15.5rem;">
+              <canvas id="trendMainCanvas"></canvas>
             </div>
           </div>
 
-          <div class="bg-slate-50/70 dark:bg-slate-950/50 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col">
-            <h3 class="text-sm font-bold mb-1">Performa per Kategori</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Distribusi penyelesaian pada rentang terpilih</p>
-            <div class="h-44 w-full mb-3">
-              <canvas id="categoryChart"></canvas>
+          <div class="chart-box" style="padding:1rem;">
+            <h2 style="margin:0 0 0.15rem;font-size:0.9rem;font-weight:800;">Performa per Kategori</h2>
+            <p style="margin:0 0 0.65rem;font-size:0.75rem;color:var(--text-muted);">Distribusi penyelesaian pada rentang terpilih</p>
+            <div class="canvas-wrap" style="height:11rem;">
+              <canvas id="categoryDonutCanvas"></canvas>
             </div>
-            <div id="categoryAnalyticsList" class="space-y-2.5 overflow-y-auto max-h-40 pr-1">
-              <!-- Diisi oleh JS -->
-            </div>
+            <div id="categoryAnalyticsList" class="cat-progress-list"></div>
           </div>
         </div>
 
-        <!-- Baris 2: Per Hari Ngapain Aja (Daily Activity Breakdown) -->
-        <div class="bg-slate-50/70 dark:bg-slate-950/50 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-6 space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800 pb-4">
+        <!-- Rincian Per Hari Ngapain Aja -->
+        <div class="breakdown-panel">
+          <div class="breakdown-head">
             <div>
-              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-100/80 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold mb-1">
-                <i data-lucide="activity" class="w-3.5 h-3.5"></i>
-                <span>Rincian Aktivitas Harian</span>
-              </div>
-              <h3 class="text-base sm:text-lg font-extrabold">Per Hari Ngapain Aja?</h3>
-              <p id="dailyBreakdownSubtitle" class="text-xs text-slate-500 dark:text-slate-400">Pilih tanggal untuk melihat daftar habit yang dilakukan maupun yang terlewat</p>
+              <h2 style="margin:0;font-size:1rem;font-weight:800;">Per Hari Ngapain Aja?</h2>
+              <p id="dailyBreakdownSubtitle" style="margin:0.15rem 0 0;font-size:0.75rem;color:var(--text-muted);">Pilih tanggal untuk melihat habit yang sudah atau belum dilakukan</p>
             </div>
-
-            <div class="flex items-center gap-2">
-              <label for="dailyBreakdownDateSelect" class="text-xs font-semibold text-slate-600 dark:text-slate-300">Tanggal:</label>
-              <select id="dailyBreakdownDateSelect" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-indigo-500">
-                <!-- Diisi 7 hari terakhir oleh JS -->
-              </select>
+            <div style="display:flex;align-items:center;gap:0.5rem;">
+              <label for="dailyBreakdownDateSelect" style="font-size:0.75rem;font-weight:700;color:var(--text-muted);">Tanggal:</label>
+              <select id="dailyBreakdownDateSelect" class="form-control" style="width:auto;min-width:11rem;font-size:0.875rem;font-weight:700;"></select>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <!-- Grafik Komposisi Harian -->
-            <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4">
-              <div class="flex items-center justify-between mb-2">
-                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Komposisi Kategori Hari Ini</h4>
-                <span id="dailyBreakdownSummaryBadge" class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">0/0 selesai</span>
+          <div class="breakdown-grid">
+            <div class="plus-col">
+              <div class="plus-col-head">
+                <span>Komposisi Kategori</span>
+                <span id="dailyBreakdownSummaryBadge" class="tabular-nums" style="color:var(--primary);font-weight:800;">0/0 selesai</span>
               </div>
-              <div class="h-52 w-full">
-                <canvas id="dailyBreakdownChart"></canvas>
+              <div class="canvas-wrap" style="height:13rem;">
+                <canvas id="dailyBreakdownCanvas"></canvas>
               </div>
             </div>
 
-            <!-- Daftar Sudah Dilakukan & Belum Dilakukan (Ringkas) -->
-            <div class="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div class="bg-white dark:bg-slate-900 border border-emerald-200/70 dark:border-emerald-900/50 rounded-2xl p-4">
-                <div class="flex items-center justify-between mb-3">
-                  <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-400">
-                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-                    Sudah Dilakukan (✓)
-                  </span>
-                  <span id="dailyDoneCount" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">0</span>
+            <div class="breakdown-lists">
+              <div class="plus-col">
+                <div class="plus-col-head">
+                  <span style="color:var(--emerald);">Sudah Dilakukan (✓)</span>
+                  <span id="dailyDoneCount" class="count-chip tabular-nums">0</span>
                 </div>
-                <div id="dailyDoneList" class="space-y-2 max-h-60 overflow-y-auto pr-1">
-                  <!-- Diisi oleh JS -->
-                </div>
+                <div id="dailyDoneList" style="max-height:15rem;overflow-y:auto;"></div>
               </div>
 
-              <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4">
-                <div class="flex items-center justify-between mb-3">
-                  <span class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300">
-                    <i data-lucide="plus-circle" class="w-4 h-4 text-amber-500"></i>
-                    Belum Dilakukan (+)
-                  </span>
-                  <span id="dailyPendingCount" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">0</span>
+              <div class="plus-col">
+                <div class="plus-col-head">
+                  <span style="color:var(--amber);">Belum Dilakukan (+)</span>
+                  <span id="dailyPendingCount" class="count-chip tabular-nums">0</span>
                 </div>
-                <div id="dailyPendingList" class="space-y-2 max-h-60 overflow-y-auto pr-1">
-                  <!-- Diisi oleh JS -->
-                </div>
+                <div id="dailyPendingList" style="max-height:15rem;overflow-y:auto;"></div>
               </div>
             </div>
           </div>
         </div>
       </div>
     </section>
-
   </main>
 
-  <!-- MODAL TAMBAH / EDIT HABIT -->
-  <div id="habitModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-md shadow-2xl overflow-hidden animate-pop">
-      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <h3 id="habitModalTitle" class="text-lg font-bold">Tambah Habit Baru</h3>
-        <button id="closeHabitModalBtn" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+  <!-- Bottom Navigation Bar Mobile -->
+  <nav class="bottom-nav" aria-label="Navigasi Mobile">
+    <div class="bottom-nav-grid">
+      <button type="button" data-tab="today" class="mobile-nav-btn active" id="mobileTabToday"></button>
+      <button type="button" data-tab="weekly" class="mobile-nav-btn" id="mobileTabWeekly"></button>
+      <button type="button" data-tab="analytics" class="mobile-nav-btn" id="mobileTabAnalytics"></button>
+      <button type="button" id="mobileAddHabitBtn" class="mobile-add-nav-btn"></button>
+    </div>
+  </nav>
+
+  <!-- Modal Tambah / Edit Habit -->
+  <div id="habitModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="habitModalTitle">
+    <div class="modal-sheet animate-sheet">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:0.75rem;margin-bottom:1rem;border-bottom:1px solid var(--border-color);">
+        <h2 id="habitModalTitle" style="margin:0;font-size:1.05rem;font-weight:800;">Tambah Habit Baru</h2>
+        <button type="button" id="closeHabitModalBtn" class="action-icon-btn" aria-label="Tutup Modal"></button>
       </div>
-      <form id="habitForm" class="p-6 space-y-4">
+
+      <form id="habitForm">
         <input type="hidden" id="habitIdInput" />
 
-        <!-- Emoji & Nama -->
-        <div class="flex gap-3">
-          <div class="w-20">
-            <label class="block text-xs font-semibold mb-1.5 text-slate-600 dark:text-slate-300">Ikon</label>
-            <select id="habitEmojiInput" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-lg text-center outline-none focus:ring-2 focus:ring-indigo-500">
+        <div style="display:flex;gap:0.65rem;" class="form-group">
+          <div style="width:5.25rem;flex-shrink:0;">
+            <label for="habitEmojiInput" class="form-label">Ikon</label>
+            <select id="habitEmojiInput" class="form-control" style="text-align:center;">
               <option value="✨">✨</option>
               <option value="🤲">🤲</option>
               <option value="🕌">🕌</option>
@@ -477,27 +1530,20 @@
               <option value="📌">📌</option>
             </select>
           </div>
-          <div class="flex-1">
-            <label for="habitNameInput" class="block text-xs font-semibold mb-1.5 text-slate-600 dark:text-slate-300">Nama Habit</label>
-            <input id="habitNameInput" type="text" required placeholder="Contoh: Sholat Dhuha, Tilawah, Jogging" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+          <div style="flex:1;min-width:0;">
+            <label for="habitNameInput" class="form-label">Nama Habit</label>
+            <input id="habitNameInput" type="text" required placeholder="Contoh: Sholat Dhuha, Tilawah, Jogging" class="form-control" />
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0.65rem;" class="form-group">
           <div>
-            <label for="habitCategoryInput" class="block text-xs font-semibold mb-1.5 text-slate-600 dark:text-slate-300">Kategori</label>
-            <select id="habitCategoryInput" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
-              <option value="Ibadah">Ibadah</option>
-              <option value="Kesehatan">Kesehatan</option>
-              <option value="Produktivitas">Produktivitas</option>
-              <option value="Belajar">Belajar</option>
-              <option value="Keuangan">Keuangan</option>
-              <option value="Lainnya">Lainnya</option>
-            </select>
+            <label for="habitCategoryInput" class="form-label">Kategori</label>
+            <select id="habitCategoryInput" class="form-control"></select>
           </div>
           <div>
-            <label for="habitTargetInput" class="block text-xs font-semibold mb-1.5 text-slate-600 dark:text-slate-300">Target Mingguan</label>
-            <select id="habitTargetInput" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+            <label for="habitTargetInput" class="form-label">Target Mingguan</label>
+            <select id="habitTargetInput" class="form-control">
               <option value="7">Setiap Hari (7x)</option>
               <option value="5">5x Seminggu</option>
               <option value="3">3x Seminggu</option>
@@ -505,114 +1551,72 @@
           </div>
         </div>
 
-        <!-- Tambah Kategori Kustom (Opsional) -->
-        <div class="bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3">
-          <label for="customCategoryInput" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Atau Tambah Kategori Baru (Opsional)</label>
-          <div class="flex gap-2">
-            <input id="customCategoryInput" type="text" placeholder="Contoh: Keluarga, Hobi" class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs outline-none focus:ring-2 focus:ring-indigo-500" />
-            <button id="addCustomCategoryBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white text-xs font-semibold transition">Tambah</button>
+        <div class="form-group" style="background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:1rem;padding:0.75rem;">
+          <label for="customCategoryInput" class="form-label">Tambah Kategori Kustom (Opsional)</label>
+          <div style="display:flex;gap:0.5rem;">
+            <input id="customCategoryInput" type="text" placeholder="Contoh: Keluarga, Hobi" class="form-control" style="flex:1;min-width:0;" />
+            <button type="button" id="addCustomCategoryBtn" class="ghost-btn" style="background:var(--primary);color:#fff;border:none;font-weight:700;">Tambah</button>
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-semibold mb-2 text-slate-600 dark:text-slate-300">Warna Aksen</label>
-          <div class="flex items-center gap-2.5">
-            <button type="button" data-color="indigo" class="color-btn w-8 h-8 rounded-full bg-indigo-500 transition"></button>
-            <button type="button" data-color="emerald" class="color-btn w-8 h-8 rounded-full bg-emerald-500 transition"></button>
-            <button type="button" data-color="amber" class="color-btn w-8 h-8 rounded-full bg-amber-500 transition"></button>
-            <button type="button" data-color="rose" class="color-btn w-8 h-8 rounded-full bg-rose-500 transition"></button>
-            <button type="button" data-color="sky" class="color-btn w-8 h-8 rounded-full bg-sky-500 transition"></button>
-            <button type="button" data-color="violet" class="color-btn w-8 h-8 rounded-full bg-violet-500 transition"></button>
+        <div class="form-group">
+          <span class="form-label">Warna Aksen</span>
+          <div class="color-row">
+            <button type="button" data-color="indigo" class="color-swatch" style="background:#6366f1;" aria-label="Warna Indigo"></button>
+            <button type="button" data-color="emerald" class="color-swatch" style="background:#10b981;" aria-label="Warna Emerald"></button>
+            <button type="button" data-color="amber" class="color-swatch" style="background:#f59e0b;" aria-label="Warna Amber"></button>
+            <button type="button" data-color="rose" class="color-swatch" style="background:#f43f5e;" aria-label="Warna Rose"></button>
+            <button type="button" data-color="sky" class="color-swatch" style="background:#0ea5e9;" aria-label="Warna Sky"></button>
+            <button type="button" data-color="violet" class="color-swatch" style="background:#8b5cf6;" aria-label="Warna Violet"></button>
           </div>
           <input type="hidden" id="habitColorInput" value="indigo" />
         </div>
 
-        <div class="pt-3 flex justify-end gap-2.5">
-          <button id="cancelHabitBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition">Batal</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-md shadow-indigo-500/20 transition">Simpan Habit</button>
+        <div style="display:flex;gap:0.65rem;margin-top:1rem;">
+          <button type="button" id="cancelHabitBtn" class="ghost-btn" style="flex:1;justify-content:center;min-height:2.85rem;">Batal</button>
+          <button type="submit" class="primary-btn" style="flex:1;min-height:2.85rem;">Simpan Habit</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL SKEMA SQL SUPABASE -->
-  <div id="sqlModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden animate-pop">
-      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <i data-lucide="database" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>
-          <h3 class="text-lg font-bold">Skema SQL Supabase</h3>
-        </div>
-        <button id="closeSqlModalBtn" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <div class="p-6 space-y-4">
-        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-          Aplikasi ini terhubung otomatis ke Supabase. Jika status masih <strong>Offline / LocalStorage</strong>, jalankan query berikut di <strong>SQL Editor</strong> dashboard Supabase Anda:
-        </p>
-        <div class="relative">
-          <pre id="sqlSchemaCode" class="text-[11px] leading-relaxed text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-950 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-x-auto">CREATE TABLE IF NOT EXISTS habits (
-  id TEXT PRIMARY KEY,
-  name TEXT NOT NULL,
-  emoji TEXT DEFAULT '✨',
-  category TEXT NOT NULL,
-  color TEXT NOT NULL,
-  target TEXT NOT NULL,
-  created_at TIMESTAMPTZ DEFAULT NOW()
-);
-
-CREATE TABLE IF NOT EXISTS habit_logs (
-  id TEXT PRIMARY KEY,
-  habit_id TEXT REFERENCES habits(id) ON DELETE CASCADE,
-  log_date DATE NOT NULL
-);</pre>
-          <button id="copySqlBtn" type="button" class="absolute top-3 right-3 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
-            Salin SQL
-          </button>
-        </div>
+  <!-- Modal Konfirmasi Hapus -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet confirm-sheet animate-pop">
+      <div id="confirmTrashIcon" style="width:3rem;height:3rem;border-radius:1rem;background:var(--rose-soft);color:var(--rose);display:flex;align-items:center;justify-content:center;margin:0 auto 0.75rem;"></div>
+      <h2 style="margin:0;font-size:1.05rem;font-weight:800;">Hapus Habit?</h2>
+      <p style="margin:0.35rem 0 1.1rem;font-size:0.8rem;color:var(--text-muted);">Semua riwayat penyelesaian habit ini akan dihapus permanen.</p>
+      <div style="display:flex;gap:0.65rem;">
+        <button type="button" id="cancelDeleteBtn" class="ghost-btn" style="flex:1;justify-content:center;min-height:2.75rem;">Batal</button>
+        <button type="button" id="confirmDeleteBtn" class="primary-btn" style="flex:1;background:var(--rose);box-shadow:none;min-height:2.75rem;">Hapus</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL KONFIRMASI HAPUS -->
-  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4 animate-pop">
-      <div class="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
-        <i data-lucide="trash-2" class="w-6 h-6"></i>
-      </div>
-      <div class="text-center">
-        <h3 class="text-lg font-bold">Hapus Habit?</h3>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Semua riwayat penyelesaian dan streak untuk habit ini akan dihapus permanen.</p>
-      </div>
-      <div class="flex justify-center gap-2.5 pt-2">
-        <button id="cancelDeleteBtn" type="button" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition">Batal</button>
-        <button id="confirmDeleteBtn" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition">Hapus</button>
-      </div>
-    </div>
-  </div>
+  <!-- Canvas Confetti Overlay -->
+  <canvas id="confettiCanvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70;" class="hidden"></canvas>
 
-  <!-- TOAST NOTIFICATION -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden pointer-events-none items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-xl">
-    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
+  <!-- Toast -->
+  <div id="toast" class="toast-box hidden" role="status" aria-live="polite">
+    <span id="toastIconBox" style="color:#34d399;flex-shrink:0;"></span>
     <span id="toastMessage"></span>
   </div>
 
   <script>
-    // ==========================================
-    // 1. KONFIGURASI SUPABASE OTOMATIS
-    // ==========================================
+    /* =========================================================================
+       1. KONFIGURASI SUPABASE & KUNCI PENYIMPANAN LOKAL
+       ========================================================================= */
     const SUPABASE_URL = "https://ijipnnhgbzwatdzbdlek.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXBubmhnYnp3YXRkemJkbGVrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgzMjc3NDIsImV4cCI6MjEwMzkwMzc0Mn0.TviHZ5O25ZSif9DawhcywKD9c3d4bv3yGnLPGk6iMAU";
 
     const LOCAL_KEYS = {
-      HABITS: 'habitku_habits_v2',
-      LOGS: 'habitku_logs_v2',
-      THEME: 'habitku_theme_v2',
-      CUSTOM_CATS: 'habitku_custom_cats_v2'
+      HABITS: "habitku_habits_safe_v1",
+      LOGS: "habitku_logs_safe_v1",
+      THEME: "habitku_theme_safe_v1",
+      CUSTOM_CATS: "habitku_custom_cats_safe_v1"
     };
 
-    const DEFAULT_CATEGORIES = ['Ibadah', 'Kesehatan', 'Produktivitas', 'Belajar', 'Keuangan', 'Lainnya'];
+    const DEFAULT_CATEGORIES = ["Ibadah", "Kesehatan", "Produktivitas", "Belajar", "Keuangan", "Lainnya"];
 
     const DAILY_MOTIVATIONS = [
       {
@@ -654,137 +1658,112 @@ CREATE TABLE IF NOT EXISTS habit_logs (
     ];
 
     const COLOR_MAP = {
-      indigo: { bg: 'bg-indigo-500', hex: '#6366f1', soft: 'bg-indigo-50 dark:bg-indigo-950/50', text: 'text-indigo-600 dark:text-indigo-400', ring: 'ring-indigo-500' },
-      emerald: { bg: 'bg-emerald-500', hex: '#10b981', soft: 'bg-emerald-50 dark:bg-emerald-950/50', text: 'text-emerald-600 dark:text-emerald-400', ring: 'ring-emerald-500' },
-      amber: { bg: 'bg-amber-500', hex: '#f59e0b', soft: 'bg-amber-50 dark:bg-amber-950/50', text: 'text-amber-600 dark:text-amber-400', ring: 'ring-amber-500' },
-      rose: { bg: 'bg-rose-500', hex: '#f43f5e', soft: 'bg-rose-50 dark:bg-rose-950/50', text: 'text-rose-600 dark:text-rose-400', ring: 'ring-rose-500' },
-      sky: { bg: 'bg-sky-500', hex: '#0ea5e9', soft: 'bg-sky-50 dark:bg-sky-950/50', text: 'text-sky-600 dark:text-sky-400', ring: 'ring-sky-500' },
-      violet: { bg: 'bg-violet-500', hex: '#8b5cf6', soft: 'bg-violet-50 dark:bg-violet-950/50', text: 'text-violet-600 dark:text-violet-400', ring: 'ring-violet-500' }
+      indigo: { hex: "#6366f1" },
+      emerald: { hex: "#10b981" },
+      amber: { hex: "#f59e0b" },
+      rose: { hex: "#f43f5e" },
+      sky: { hex: "#0ea5e9" },
+      violet: { hex: "#8b5cf6" }
     };
 
-    let state = {
+    /* =========================================================================
+       2. IKON SVG INLINE MURNI (TANPA CDN EKSTERNAL)
+       ========================================================================= */
+    function svgIcon(name, size = 18) {
+      const attrs = `width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0;"`;
+      switch (name) {
+        case "plus":
+          return `<svg ${attrs} stroke-width="2.6"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>`;
+        case "check":
+          return `<svg ${attrs} stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+        case "check-circle":
+          return `<svg ${attrs}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`;
+        case "list-checks":
+          return `<svg ${attrs}><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></svg>`;
+        case "calendar":
+          return `<svg ${attrs}><rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`;
+        case "chart":
+          return `<svg ${attrs}><path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>`;
+        case "sun":
+          return `<svg ${attrs}><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>`;
+        case "moon":
+          return `<svg ${attrs}><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>`;
+        case "trophy":
+          return `<svg ${attrs}><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>`;
+        case "flame":
+          return `<svg ${attrs}><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>`;
+        case "award":
+          return `<svg ${attrs}><circle cx="12" cy="8" r="6"></circle><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path></svg>`;
+        case "sparkles":
+          return `<svg ${attrs}><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path></svg>`;
+        case "shuffle":
+          return `<svg ${attrs}><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>`;
+        case "pencil":
+          return `<svg ${attrs}><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>`;
+        case "trash":
+          return `<svg ${attrs}><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>`;
+        case "x":
+          return `<svg ${attrs}><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+        default:
+          return `<svg ${attrs}><circle cx="12" cy="12" r="9"></circle></svg>`;
+      }
+    }
+
+    /* =========================================================================
+       3. STATE & GLOBAL ERROR BOUNDARY
+       ========================================================================= */
+    const state = {
       habits: [],
-      logs: {}, // { habitId: ["YYYY-MM-DD", ...] }
+      logs: {},
       customCategories: [],
-      activeTab: 'today',
-      selectedCategory: 'Semua',
+      activeTab: "today",
+      selectedCategory: "Semua",
       trendRangeDays: 7,
       selectedBreakdownDate: null,
       deleteTargetId: null,
-      isOnline: false,
-      supabaseClient: null,
-      chartInstance: null,
-      categoryChartInstance: null,
-      dailyBreakdownChartInstance: null,
-      quickTrendChartInstance: null,
-      quickTodayCategoryChartInstance: null,
       motivationOffset: 0,
-      confettiFiredToday: false
+      confettiFiredToday: false,
+      supabaseReady: false
     };
 
-    // ==========================================
-    // 2. UTILITAS TANGGAL, SAPAAN & MOTIVASI
-    // ==========================================
-    function getDailyMotivationIndex() {
-      const todayStr = getTodayISO();
-      let hash = 0;
-      for (let i = 0; i < todayStr.length; i++) {
-        hash = (hash * 31 + todayStr.charCodeAt(i)) >>> 0;
-      }
-      return (hash + state.motivationOffset) % DAILY_MOTIVATIONS.length;
-    }
-
-    function renderDailyMotivation() {
-      const item = DAILY_MOTIVATIONS[getDailyMotivationIndex()];
-      document.getElementById('motivationTypeBadge').textContent = item.type;
-      document.getElementById('motivationArabic').textContent = item.arabic;
-      document.getElementById('motivationTranslation').textContent = item.translation;
-      document.getElementById('motivationSource').textContent = item.source;
-    }
-
-    function updateGreetingAndDate() {
-      const now = new Date();
-      const hour = now.getHours();
-      let timeGreeting = 'Selamat Pagi';
-      if (hour >= 11 && hour < 15) timeGreeting = 'Selamat Siang';
-      else if (hour >= 15 && hour < 18) timeGreeting = 'Selamat Sore';
-      else if (hour >= 18 || hour < 4) timeGreeting = 'Selamat Malam';
-
-      document.getElementById('greetingText').textContent = `${timeGreeting}, Pejuang Kebaikan! ✨`;
-      document.getElementById('todayDateText').textContent = now.toLocaleDateString('id-ID', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      });
-      renderDailyMotivation();
-    }
-
-    function updateStatusBadge(isOnline) {
-      state.isOnline = isOnline;
-      const badge = document.getElementById('statusBadge');
-      if (isOnline) {
-        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60';
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Supabase Aktif`;
-      } else {
-        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60';
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>LocalStorage`;
-      }
-    }
-
-    function calculateStreaks(habitId) {
-      const logs = Array.from(new Set(state.logs[habitId] || [])).sort();
-      if (logs.length === 0) return { current: 0, best: 0 };
-
-      let best = 1;
-      let temp = 1;
-      for (let i = 1; i < logs.length; i++) {
-        const prev = new Date(logs[i - 1] + 'T00:00:00');
-        const curr = new Date(logs[i] + 'T00:00:00');
-        const diffDays = Math.round((curr - prev) / (1000 * 60 * 60 * 24));
-        if (diffDays === 1) {
-          temp++;
-          if (temp > best) best = temp;
-        } else {
-          temp = 1;
-        }
-      }
-
-      const today = new Date(getTodayISO() + 'T00:00:00');
-      const yesterday = new Date(today);
-      yesterday.setDate(yesterday.getDate() - 1);
-
-      const logSet = new Set(logs);
-      let current = 0;
-      let cursor = null;
-
-      if (logSet.has(formatDateToISO(today))) {
-        cursor = today;
-      } else if (logSet.has(formatDateToISO(yesterday))) {
-        cursor = yesterday;
-      }
-
-      while (cursor && logSet.has(formatDateToISO(cursor))) {
-        current++;
-        cursor.setDate(cursor.getDate() - 1);
-      }
-
-      return { current, best: Math.max(best, current) };
-    }
-
     function showToast(msg) {
-      const toast = document.getElementById('toast');
-      document.getElementById('toastMessage').textContent = msg;
-      toast.classList.replace('hidden', 'flex');
-      clearTimeout(window.toastTimer);
-      window.toastTimer = setTimeout(() => {
-        toast.classList.replace('flex', 'hidden');
-      }, 2800);
+      try {
+        const toast = document.getElementById("toast");
+        const msgEl = document.getElementById("toastMessage");
+        if (!toast || !msgEl) return;
+        msgEl.textContent = String(msg || "Informasi");
+        toast.classList.remove("hidden");
+        clearTimeout(window.__habitToastTimer);
+        window.__habitToastTimer = setTimeout(() => {
+          toast.classList.add("hidden");
+        }, 2800);
+      } catch (_) {
+        // Hindari error lanjutan pada toast
+      }
     }
 
+    // Tangani error runtime global secara aman tanpa crash layar
+    window.addEventListener("error", (event) => {
+      try {
+        event.preventDefault();
+        showToast("Terjadi gangguan kecil, aplikasi tetap aman berjalan.");
+      } catch (_) {}
+    });
+
+    window.addEventListener("unhandledrejection", (event) => {
+      try {
+        event.preventDefault();
+        showToast("Sinkronisasi latar belakang dialihkan ke mode lokal.");
+      } catch (_) {}
+    });
+
+    /* =========================================================================
+       4. UTILITAS TANGGAL, STREAK & PENYIMPANAN LOKAL
+       ========================================================================= */
     function formatDateToISO(dateObj) {
-      const offset = dateObj.getTimezoneOffset() * 60000;
-      return new Date(dateObj.getTime() - offset).toISOString().split('T')[0];
+      const d = dateObj instanceof Date ? dateObj : new Date();
+      const offset = d.getTimezoneOffset() * 60000;
+      return new Date(d.getTime() - offset).toISOString().split("T")[0];
     }
 
     function getTodayISO() {
@@ -792,16 +1771,17 @@ CREATE TABLE IF NOT EXISTS habit_logs (
     }
 
     function getLastNDays(n) {
+      const count = Math.max(1, Number(n) || 7);
       const days = [];
-      const dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-      for (let i = n - 1; i >= 0; i--) {
+      const dayNames = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+      for (let i = count - 1; i >= 0; i--) {
         const d = new Date();
         d.setDate(d.getDate() - i);
         const iso = formatDateToISO(d);
         days.push({
           iso,
           label: dayNames[d.getDay()],
-          fullDateLabel: d.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' }),
+          fullDateLabel: d.toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short" }),
           dateNum: d.getDate(),
           isToday: i === 0
         });
@@ -813,681 +1793,731 @@ CREATE TABLE IF NOT EXISTS habit_logs (
       return getLastNDays(7);
     }
 
-    function getAllCategories() {
-      const merged = [...DEFAULT_CATEGORIES];
-      state.customCategories.forEach(cat => {
-        if (!merged.includes(cat)) merged.push(cat);
-      });
-      state.habits.forEach(h => {
-        if (h.category && !merged.includes(h.category)) merged.push(h.category);
-      });
-      return merged;
-    }
+    function calculateStreaks(habitId) {
+      try {
+        const rawLogs = Array.isArray(state.logs[habitId]) ? state.logs[habitId] : [];
+        const logs = Array.from(new Set(rawLogs)).sort();
+        if (logs.length === 0) return { current: 0, best: 0 };
 
-    function renderCategoryControls() {
-      const categories = getAllCategories();
-      const filterContainer = document.getElementById('categoryFilters');
-      const selectEl = document.getElementById('habitCategoryInput');
-      const currentSelectVal = selectEl.value;
+        let best = 1;
+        let temp = 1;
+        for (let i = 1; i < logs.length; i++) {
+          const prev = new Date(logs[i - 1] + "T00:00:00");
+          const curr = new Date(logs[i] + "T00:00:00");
+          const diffDays = Math.round((curr - prev) / (1000 * 60 * 60 * 24));
+          if (diffDays === 1) {
+            temp++;
+            if (temp > best) best = temp;
+          } else {
+            temp = 1;
+          }
+        }
 
-      if (!categories.includes(state.selectedCategory) && state.selectedCategory !== 'Semua') {
-        state.selectedCategory = 'Semua';
-      }
+        const today = new Date(getTodayISO() + "T00:00:00");
+        const yesterday = new Date(today);
+        yesterday.setDate(yesterday.getDate() - 1);
+        const logSet = new Set(logs);
 
-      const allFilterList = ['Semua', ...categories];
-      filterContainer.innerHTML = allFilterList.map(cat => {
-        const active = state.selectedCategory === cat;
-        return `<button data-cat="${cat}" class="cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition flex-shrink-0 ${active ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}">${cat}</button>`;
-      }).join('');
+        let current = 0;
+        let cursor = null;
+        if (logSet.has(formatDateToISO(today))) cursor = today;
+        else if (logSet.has(formatDateToISO(yesterday))) cursor = yesterday;
 
-      filterContainer.querySelectorAll('.cat-filter-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.selectedCategory = btn.dataset.cat;
-          renderCategoryControls();
-          renderTodayList();
-          lucide.createIcons();
-        });
-      });
+        while (cursor && logSet.has(formatDateToISO(cursor))) {
+          current++;
+          cursor.setDate(cursor.getDate() - 1);
+        }
 
-      selectEl.innerHTML = categories.map(cat => `<option value="${cat}">${cat}</option>`).join('');
-      if (currentSelectVal && categories.includes(currentSelectVal)) {
-        selectEl.value = currentSelectVal;
-      } else if (categories.includes('Ibadah')) {
-        selectEl.value = 'Ibadah';
+        return { current, best: Math.max(best, current) };
+      } catch (_) {
+        return { current: 0, best: 0 };
       }
     }
 
     function saveToLocal() {
-      localStorage.setItem(LOCAL_KEYS.HABITS, JSON.stringify(state.habits));
-      localStorage.setItem(LOCAL_KEYS.LOGS, JSON.stringify(state.logs));
-      localStorage.setItem(LOCAL_KEYS.CUSTOM_CATS, JSON.stringify(state.customCategories));
+      try {
+        localStorage.setItem(LOCAL_KEYS.HABITS, JSON.stringify(state.habits));
+        localStorage.setItem(LOCAL_KEYS.LOGS, JSON.stringify(state.logs));
+        localStorage.setItem(LOCAL_KEYS.CUSTOM_CATS, JSON.stringify(state.customCategories));
+      } catch (_) {}
+    }
+
+    function buildSeedData() {
+      const days = getLast7Days();
+      const d0 = days[6].iso;
+      const d1 = days[5].iso;
+      const d2 = days[4].iso;
+      const d3 = days[3].iso;
+
+      return {
+        habits: [
+          { id: "h_ibadah_1", name: "Sholat 5 Waktu & Dhuha", emoji: "🤲", category: "Ibadah", color: "emerald", target: "7" },
+          { id: "h_ibadah_2", name: "Tilawah Al-Qur'an 1 Halaman", emoji: "🕌", category: "Ibadah", color: "violet", target: "7" },
+          { id: "h_sehat_1", name: "Minum Air Putih 2 Liter", emoji: "💧", category: "Kesehatan", color: "sky", target: "7" },
+          { id: "h_prod_1", name: "Fokus Tugas Utama Harian", emoji: "💻", category: "Produktivitas", color: "indigo", target: "5" },
+          { id: "h_belajar_1", name: "Baca Buku / Materi 20 Menit", emoji: "📖", category: "Belajar", color: "amber", target: "5" },
+          { id: "h_keuangan_1", name: "Catat Keuangan Harian", emoji: "💰", category: "Keuangan", color: "rose", target: "7" }
+        ],
+        logs: {
+          h_ibadah_1: [d3, d2, d1, d0],
+          h_ibadah_2: [d3, d1, d0],
+          h_sehat_1: [d3, d2, d1],
+          h_prod_1: [d2, d1, d0],
+          h_belajar_1: [d3, d1],
+          h_keuangan_1: [d2, d0]
+        }
+      };
     }
 
     function loadFromLocal() {
       try {
-        const customCats = JSON.parse(localStorage.getItem(LOCAL_KEYS.CUSTOM_CATS));
-        if (Array.isArray(customCats)) state.customCategories = customCats;
+        const customCats = JSON.parse(localStorage.getItem(LOCAL_KEYS.CUSTOM_CATS) || "[]");
+        if (Array.isArray(customCats)) {
+          state.customCategories = customCats.filter(Boolean);
+        }
 
-        const h = JSON.parse(localStorage.getItem(LOCAL_KEYS.HABITS));
-        const l = JSON.parse(localStorage.getItem(LOCAL_KEYS.LOGS));
-        if (Array.isArray(h) && h.length > 0) {
-          state.habits = h;
-          state.logs = l || {};
+        const rawHabits = JSON.parse(localStorage.getItem(LOCAL_KEYS.HABITS) || "null");
+        const rawLogs = JSON.parse(localStorage.getItem(LOCAL_KEYS.LOGS) || "null");
+
+        if (Array.isArray(rawHabits) && rawHabits.length > 0) {
+          state.habits = rawHabits;
+          state.logs = rawLogs && typeof rawLogs === "object" ? rawLogs : {};
         } else {
-          // Data contoh awal mencakup Ibadah & aktivitas harian agar grafik langsung informatif
-          const days = getLast7Days();
-          const d0 = days[6].iso; // Hari ini
-          const d1 = days[5].iso; // Kemarin
-          const d2 = days[4].iso; // 2 hari lalu
-          const d3 = days[3].iso; // 3 hari lalu
-
-          state.habits = [
-            { id: 'h_demo_ibadah_1', name: 'Sholat 5 Waktu & Dhuha', emoji: '🤲', category: 'Ibadah', color: 'emerald', target: '7' },
-            { id: 'h_demo_ibadah_2', name: 'Tilawah Al-Qur\'an 1 Halaman', emoji: '🕌', category: 'Ibadah', color: 'violet', target: '7' },
-            { id: 'h_demo_sehat_1', name: 'Minum Air Putih 2 Liter & Jalan Pagi', emoji: '💧', category: 'Kesehatan', color: 'sky', target: '7' },
-            { id: 'h_demo_prod_1', name: 'Deep Work / Fokus Tugas Utama', emoji: '💻', category: 'Produktivitas', color: 'indigo', target: '5' },
-            { id: 'h_demo_belajar_1', name: 'Baca Buku / Catatan Materi 25 Menit', emoji: '📖', category: 'Belajar', color: 'amber', target: '5' },
-            { id: 'h_demo_keuangan_1', name: 'Catat Pengeluaran & Tabungan Harian', emoji: '💰', category: 'Keuangan', color: 'rose', target: '7' }
-          ];
-          state.logs = {
-            h_demo_ibadah_1: [d3, d2, d1, d0],
-            h_demo_ibadah_2: [d3, d1, d0],
-            h_demo_sehat_1: [d3, d2, d1],
-            h_demo_prod_1: [d2, d1, d0],
-            h_demo_belajar_1: [d3, d1],
-            h_demo_keuangan_1: [d2, d0]
-          };
+          const seed = buildSeedData();
+          state.habits = seed.habits;
+          state.logs = seed.logs;
           saveToLocal();
         }
-      } catch (e) {
-        state.habits = [];
-        state.logs = {};
+      } catch (_) {
+        const seed = buildSeedData();
+        state.habits = seed.habits;
+        state.logs = seed.logs;
       }
     }
 
-    async function initData() {
-      if (window.supabase) {
-        state.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        try {
-          const { data: habitsData, error: hErr } = await state.supabaseClient
-            .from('habits')
-            .select('*')
-            .order('created_at', { ascending: true });
-          if (hErr) throw hErr;
+    /* =========================================================================
+       5. KLIEN SUPABASE REST AMAN (TANPA GAGAL UNCAUGHT)
+       ========================================================================= */
+    async function supabaseRequest(path, options = {}) {
+      try {
+        if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return { ok: false, data: null };
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5000);
 
-          const { data: logsData, error: lErr } = await state.supabaseClient
-            .from('habit_logs')
-            .select('*');
-          if (lErr) throw lErr;
+        const url = `${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/${path}`;
+        const res = await fetch(url, {
+          method: options.method || "GET",
+          headers: {
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+            "Content-Type": "application/json",
+            "Prefer": options.prefer || "return=representation"
+          },
+          body: options.body ? JSON.stringify(options.body) : undefined,
+          signal: controller.signal
+        });
 
-          state.habits = habitsData || [];
-          const newLogs = {};
-          (logsData || []).forEach(log => {
-            if (!newLogs[log.habit_id]) newLogs[log.habit_id] = [];
-            if (!newLogs[log.habit_id].includes(log.log_date)) {
-              newLogs[log.habit_id].push(log.log_date);
+        clearTimeout(timer);
+        if (!res.ok) return { ok: false, data: null };
+        const text = await res.text();
+        const data = text ? JSON.parse(text) : null;
+        return { ok: true, data };
+      } catch (_) {
+        return { ok: false, data: null };
+      }
+    }
+
+    async function syncFromSupabaseIfAvailable() {
+      try {
+        const hRes = await supabaseRequest("habits?select=*&order=id.asc");
+        const lRes = await supabaseRequest("habit_logs?select=*");
+
+        if (hRes.ok && Array.isArray(hRes.data) && lRes.ok && Array.isArray(lRes.data)) {
+          state.supabaseReady = true;
+          if (hRes.data.length > 0) {
+            state.habits = hRes.data.map(row => ({
+              id: String(row.id),
+              name: String(row.name || "Habit"),
+              emoji: String(row.emoji || "✨"),
+              category: String(row.category || "Lainnya"),
+              color: COLOR_MAP[row.color] ? row.color : "indigo",
+              target: String(row.target || "7")
+            }));
+
+            const mappedLogs = {};
+            lRes.data.forEach(item => {
+              if (!item || !item.habit_id || !item.log_date) return;
+              const hid = String(item.habit_id);
+              const dt = String(item.log_date).slice(0, 10);
+              if (!mappedLogs[hid]) mappedLogs[hid] = [];
+              if (!mappedLogs[hid].includes(dt)) mappedLogs[hid].push(dt);
+            });
+            state.logs = mappedLogs;
+            saveToLocal();
+            renderAll();
+          }
+        }
+      } catch (_) {
+        state.supabaseReady = false;
+      }
+    }
+
+    async function syncHabitUpsert(habit) {
+      if (!state.supabaseReady) return;
+      try {
+        await supabaseRequest("habits?on_conflict=id", {
+          method: "POST",
+          prefer: "resolution=merge-duplicates",
+          body: {
+            id: habit.id,
+            name: habit.name,
+            emoji: habit.emoji,
+            category: habit.category,
+            color: habit.color,
+            target: habit.target
+          }
+        });
+      } catch (_) {}
+    }
+
+    async function syncHabitDelete(habitId) {
+      if (!state.supabaseReady) return;
+      try {
+        await supabaseRequest(`habit_logs?habit_id=eq.${encodeURIComponent(habitId)}`, { method: "DELETE" });
+        await supabaseRequest(`habits?id=eq.${encodeURIComponent(habitId)}`, { method: "DELETE" });
+      } catch (_) {}
+    }
+
+    async function syncLogToggle(habitId, dateIso, isDone) {
+      if (!state.supabaseReady) return;
+      try {
+        const logId = `${habitId}_${dateIso}`;
+        if (isDone) {
+          await supabaseRequest("habit_logs?on_conflict=id", {
+            method: "POST",
+            prefer: "resolution=merge-duplicates",
+            body: { id: logId, habit_id: habitId, log_date: dateIso }
+          });
+        } else {
+          await supabaseRequest(`habit_logs?id=eq.${encodeURIComponent(logId)}`, { method: "DELETE" });
+        }
+      } catch (_) {}
+    }
+
+    /* =========================================================================
+       6. KATEGORI, MOTIVASI & SAPAAN
+       ========================================================================= */
+    function getAllCategories() {
+      const list = [...DEFAULT_CATEGORIES];
+      state.customCategories.forEach(c => {
+        if (c && !list.includes(c)) list.push(c);
+      });
+      state.habits.forEach(h => {
+        if (h.category && !list.includes(h.category)) list.push(h.category);
+      });
+      return list;
+    }
+
+    function getDailyMotivationIndex() {
+      const todayStr = getTodayISO();
+      let hash = 0;
+      for (let i = 0; i < todayStr.length; i++) {
+        hash = (hash * 31 + todayStr.charCodeAt(i)) >>> 0;
+      }
+      return (hash + state.motivationOffset) % DAILY_MOTIVATIONS.length;
+    }
+
+    function renderDailyMotivation() {
+      const item = DAILY_MOTIVATIONS[getDailyMotivationIndex()];
+      document.getElementById("motivationTypeBadge").textContent = item.type;
+      document.getElementById("motivationArabic").textContent = item.arabic;
+      document.getElementById("motivationTranslation").textContent = item.translation;
+      document.getElementById("motivationSource").textContent = item.source;
+    }
+
+    function updateGreetingAndDate() {
+      const now = new Date();
+      const hour = now.getHours();
+      let salamWaktu = "Selamat Pagi";
+      if (hour >= 11 && hour < 15) salamWaktu = "Selamat Siang";
+      else if (hour >= 15 && hour < 18) salamWaktu = "Selamat Sore";
+      else if (hour >= 18 || hour < 4) salamWaktu = "Selamat Malam";
+
+      document.getElementById("greetingText").textContent = `${salamWaktu}, Pejuang Istiqamah!`;
+      document.getElementById("todayDateText").textContent = now.toLocaleDateString("id-ID", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+      renderDailyMotivation();
+    }
+
+    /* =========================================================================
+       7. CONFETTI & GRAFIK CANVAS 2D MURNI (TANPA LIBRARY EKSTERNAL)
+       ========================================================================= */
+    function triggerCanvasConfetti() {
+      try {
+        const canvas = document.getElementById("confettiCanvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = window.innerWidth * dpr;
+        canvas.height = window.innerHeight * dpr;
+        ctx.scale(dpr, dpr);
+        canvas.classList.remove("hidden");
+
+        const colors = ["#6366f1", "#10b981", "#f59e0b", "#f43f5e", "#0ea5e9", "#8b5cf6"];
+        const particles = Array.from({ length: 75 }, () => ({
+          x: window.innerWidth * (0.2 + Math.random() * 0.6),
+          y: window.innerHeight * 0.35,
+          vx: (Math.random() - 0.5) * 9,
+          vy: -4 - Math.random() * 7,
+          size: 5 + Math.random() * 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.25,
+          alpha: 1
+        }));
+
+        let frame = 0;
+        function step() {
+          frame++;
+          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          let alive = 0;
+
+          particles.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.28;
+            p.rot += p.vRot;
+            if (frame > 35) p.alpha = Math.max(0, p.alpha - 0.025);
+
+            if (p.alpha > 0 && p.y < window.innerHeight + 30) {
+              alive++;
+              ctx.save();
+              ctx.globalAlpha = p.alpha;
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+              ctx.restore();
             }
           });
-          state.logs = newLogs;
-          updateStatusBadge(true);
-          renderAll();
-          return;
-        } catch (err) {
-          console.warn('Fallback ke LocalStorage:', err.message);
+
+          if (alive > 0 && frame < 120) {
+            requestAnimationFrame(step);
+          } else {
+            ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            canvas.classList.add("hidden");
+          }
         }
-      }
-      updateStatusBadge(false);
-      loadFromLocal();
-      renderAll();
+        requestAnimationFrame(step);
+      } catch (_) {}
     }
 
-    async function syncHabitToSupabase(habit) {
-      if (!state.isOnline || !state.supabaseClient) return;
-      await state.supabaseClient.from('habits').upsert({
-        id: habit.id,
-        name: habit.name,
-        emoji: habit.emoji || '✨',
-        category: habit.category,
-        color: habit.color,
-        target: habit.target
+    function prepareCanvas(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return null;
+      const parent = canvas.parentElement;
+      const width = Math.max(220, parent ? parent.clientWidth : 300);
+      const height = Math.max(140, parent ? parent.clientHeight : 190);
+      const dpr = window.devicePixelRatio || 1;
+
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return null;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+
+      const isDark = document.documentElement.classList.contains("dark");
+      return {
+        ctx,
+        width,
+        height,
+        textColor: isDark ? "#94a3b8" : "#64748b",
+        gridColor: isDark ? "rgba(148, 163, 184, 0.15)" : "rgba(148, 163, 184, 0.28)",
+        barBg: isDark ? "#1e293b" : "#e2e8f0"
+      };
+    }
+
+    function drawBarChart(canvasId, labels, values, barColor = "#6366f1") {
+      const info = prepareCanvas(canvasId);
+      if (!info) return;
+      const { ctx, width, height, textColor, gridColor } = info;
+
+      const padTop = 18;
+      const padBottom = 26;
+      const padLeft = 26;
+      const padRight = 10;
+      const chartW = Math.max(40, width - padLeft - padRight);
+      const chartH = Math.max(40, height - padTop - padBottom);
+      const maxVal = Math.max(1, ...values);
+
+      // Garis grid horizontal
+      ctx.strokeStyle = gridColor;
+      ctx.lineWidth = 1;
+      ctx.fillStyle = textColor;
+      ctx.font = "600 10px sans-serif";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+
+      for (let g = 0; g <= 2; g++) {
+        const ratio = g / 2;
+        const y = padTop + chartH * (1 - ratio);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(padLeft + chartW, y);
+        ctx.stroke();
+        ctx.fillText(String(Math.round(maxVal * ratio)), padLeft - 6, y);
+      }
+
+      const n = Math.max(1, labels.length);
+      const slotW = chartW / n;
+      const barW = Math.min(28, Math.max(10, slotW * 0.56));
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+
+      labels.forEach((lbl, idx) => {
+        const val = Number(values[idx]) || 0;
+        const bh = (val / maxVal) * chartH;
+        const cx = padLeft + slotW * (idx + 0.5);
+        const bx = cx - barW / 2;
+        const by = padTop + chartH - bh;
+
+        ctx.fillStyle = barColor;
+        ctx.beginPath();
+        const r = Math.min(6, barW / 2, bh / 2);
+        if (bh > 0 && r > 0 && typeof ctx.roundRect === "function") {
+          ctx.roundRect(bx, by, barW, bh, [r, r, 0, 0]);
+        } else {
+          ctx.fillRect(bx, by, barW, bh);
+        }
+        ctx.fill();
+
+        if (val > 0) {
+          ctx.fillStyle = textColor;
+          ctx.font = "700 10px sans-serif";
+          ctx.fillText(String(val), cx, Math.max(4, by - 12));
+        }
+
+        ctx.fillStyle = textColor;
+        ctx.font = "600 10px sans-serif";
+        ctx.fillText(lbl, cx, padTop + chartH + 6);
       });
     }
 
-    async function deleteHabitFromSupabase(habitId) {
-      if (!state.isOnline || !state.supabaseClient) return;
-      await state.supabaseClient.from('habits').delete().eq('id', habitId);
-    }
+    function drawComboTrendChart(canvasId, labels, counts, percents) {
+      const info = prepareCanvas(canvasId);
+      if (!info) return;
+      const { ctx, width, height, textColor, gridColor } = info;
 
-    async function syncLogToSupabase(habitId, dateIso, isDone) {
-      if (!state.isOnline || !state.supabaseClient) return;
-      const logId = `${habitId}_${dateIso}`;
-      if (isDone) {
-        await state.supabaseClient.from('habit_logs').upsert({ id: logId, habit_id: habitId, log_date: dateIso });
-      } else {
-        await state.supabaseClient.from('habit_logs').delete().eq('id', logId);
+      const padTop = 22;
+      const padBottom = 28;
+      const padLeft = 26;
+      const padRight = 32;
+      const chartW = Math.max(50, width - padLeft - padRight);
+      const chartH = Math.max(50, height - padTop - padBottom);
+      const maxCount = Math.max(1, ...counts);
+
+      ctx.strokeStyle = gridColor;
+      ctx.lineWidth = 1;
+      ctx.font = "600 10px sans-serif";
+      ctx.textBaseline = "middle";
+
+      for (let g = 0; g <= 2; g++) {
+        const ratio = g / 2;
+        const y = padTop + chartH * (1 - ratio);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(padLeft + chartW, y);
+        ctx.stroke();
+
+        ctx.fillStyle = textColor;
+        ctx.textAlign = "right";
+        ctx.fillText(String(Math.round(maxCount * ratio)), padLeft - 5, y);
+
+        ctx.fillStyle = "#10b981";
+        ctx.textAlign = "left";
+        ctx.fillText(`${Math.round(100 * ratio)}%`, padLeft + chartW + 4, y);
+      }
+
+      const n = Math.max(1, labels.length);
+      const slotW = chartW / n;
+      const barW = Math.min(26, Math.max(8, slotW * 0.52));
+      const linePoints = [];
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+
+      labels.forEach((lbl, idx) => {
+        const cVal = Number(counts[idx]) || 0;
+        const pVal = Math.max(0, Math.min(100, Number(percents[idx]) || 0));
+        const cx = padLeft + slotW * (idx + 0.5);
+        const bh = (cVal / maxCount) * chartH;
+        const by = padTop + chartH - bh;
+
+        ctx.fillStyle = "rgba(99, 102, 241, 0.82)";
+        ctx.fillRect(cx - barW / 2, by, barW, bh);
+
+        const py = padTop + chartH * (1 - pVal / 100);
+        linePoints.push({ x: cx, y: py });
+
+        ctx.fillStyle = textColor;
+        ctx.font = "600 10px sans-serif";
+        const stepLabel = n > 10 && idx % 2 === 1 ? "" : lbl;
+        if (stepLabel) ctx.fillText(stepLabel, cx, padTop + chartH + 7);
+      });
+
+      if (linePoints.length > 0) {
+        ctx.strokeStyle = "#10b981";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        linePoints.forEach((pt, i) => {
+          if (i === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.stroke();
+
+        linePoints.forEach(pt => {
+          ctx.fillStyle = "#10b981";
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
       }
     }
 
-    // ==========================================
-    // 5. AKSI USER (TOGGLE, CRUD)
-    // ==========================================
-    async function toggleHabitLog(habitId, dateIso) {
-      if (!state.logs[habitId]) state.logs[habitId] = [];
-      const idx = state.logs[habitId].indexOf(dateIso);
-      let isDone = false;
+    function drawDonutChart(canvasId, labels, values) {
+      const info = prepareCanvas(canvasId);
+      if (!info) return;
+      const { ctx, width, height, textColor } = info;
 
-      if (idx > -1) {
-        state.logs[habitId].splice(idx, 1);
-        isDone = false;
+      const total = values.reduce((acc, v) => acc + (Number(v) || 0), 0);
+      const palette = ["#10b981", "#0ea5e9", "#6366f1", "#f59e0b", "#f43f5e", "#8b5cf6", "#14b8a6"];
+
+      const donutAreaW = Math.min(width * 0.52, height - 16);
+      const cx = donutAreaW / 2 + 8;
+      const cy = height / 2;
+      const radius = Math.max(24, Math.min(cx - 8, cy - 10));
+      const innerR = radius * 0.58;
+
+      if (total <= 0) {
+        ctx.strokeStyle = info.gridColor;
+        ctx.lineWidth = radius - innerR;
+        ctx.beginPath();
+        ctx.arc(cx, cy, (radius + innerR) / 2, 0, Math.PI * 2);
+        ctx.stroke();
       } else {
-        state.logs[habitId].push(dateIso);
-        isDone = true;
+        let startAngle = -Math.PI / 2;
+        values.forEach((val, idx) => {
+          const num = Number(val) || 0;
+          if (num <= 0) return;
+          const slice = (num / total) * Math.PI * 2;
+          ctx.fillStyle = palette[idx % palette.length];
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, radius, startAngle, startAngle + slice);
+          ctx.closePath();
+          ctx.fill();
+          startAngle += slice;
+        });
+
+        ctx.fillStyle = document.documentElement.classList.contains("dark") ? "#0f172a" : "#ffffff";
+        ctx.beginPath();
+        ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
+        ctx.fill();
       }
 
-      saveToLocal();
-      renderAll();
-      await syncLogToSupabase(habitId, dateIso, isDone);
+      ctx.fillStyle = textColor;
+      ctx.font = "800 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(String(total), cx, cy);
+
+      // Legenda di sisi kanan
+      const legendX = donutAreaW + 18;
+      let legendY = 14;
+      ctx.textAlign = "left";
+      ctx.font = "600 11px sans-serif";
+
+      labels.forEach((lbl, idx) => {
+        if (legendY > height - 14) return;
+        const num = Number(values[idx]) || 0;
+        ctx.fillStyle = palette[idx % palette.length];
+        ctx.fillRect(legendX, legendY - 5, 8, 8);
+        ctx.fillStyle = textColor;
+        const shortLbl = lbl.length > 11 ? lbl.slice(0, 10) + "…" : lbl;
+        ctx.fillText(`${shortLbl} (${num})`, legendX + 13, legendY);
+        legendY += 18;
+      });
     }
 
-    async function saveHabit(e) {
-      e.preventDefault();
-      const id = document.getElementById('habitIdInput').value;
-      const name = document.getElementById('habitNameInput').value.trim();
-      const emoji = document.getElementById('habitEmojiInput').value;
-      const category = document.getElementById('habitCategoryInput').value;
-      const target = document.getElementById('habitTargetInput').value;
-      const color = document.getElementById('habitColorInput').value;
+    /* =========================================================================
+       8. RENDER TAMPILAN UTAMA, CHECKLIST, MINGGUAN & ANALITIK
+       ========================================================================= */
+    function renderCategoryControls() {
+      const categories = getAllCategories();
+      const filterContainer = document.getElementById("categoryFilters");
+      const selectEl = document.getElementById("habitCategoryInput");
+      const prevSelect = selectEl.value;
 
-      if (!name) return;
-
-      let habitObj;
-      if (id) {
-        const idx = state.habits.findIndex(h => h.id === id);
-        if (idx > -1) {
-          state.habits[idx] = { ...state.habits[idx], name, emoji, category, target, color };
-          habitObj = state.habits[idx];
-        }
-        showToast('Habit diperbarui');
-      } else {
-        habitObj = { id: 'h_' + Date.now(), name, emoji, category, target, color };
-        state.habits.push(habitObj);
-        state.logs[habitObj.id] = [];
-        showToast('Habit baru ditambahkan');
+      if (state.selectedCategory !== "Semua" && !categories.includes(state.selectedCategory)) {
+        state.selectedCategory = "Semua";
       }
 
-      saveToLocal();
-      closeHabitModal();
-      renderAll();
-      await syncHabitToSupabase(habitObj);
+      const filterList = ["Semua", ...categories];
+      filterContainer.innerHTML = filterList.map(cat => {
+        const active = state.selectedCategory === cat;
+        return `<button type="button" data-cat="${cat}" class="cat-pill ${active ? "active" : ""}">${cat}</button>`;
+      }).join("");
+
+      filterContainer.querySelectorAll(".cat-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedCategory = btn.dataset.cat;
+          renderCategoryControls();
+          renderTodayList();
+          renderQuickCharts();
+        });
+      });
+
+      selectEl.innerHTML = categories.map(cat => `<option value="${cat}">${cat}</option>`).join("");
+      if (prevSelect && categories.includes(prevSelect)) {
+        selectEl.value = prevSelect;
+      } else if (categories.includes("Ibadah")) {
+        selectEl.value = "Ibadah";
+      }
     }
 
-    async function confirmDeleteHabit() {
-      const id = state.deleteTargetId;
-      if (!id) return;
-      state.habits = state.habits.filter(h => h.id !== id);
-      delete state.logs[id];
-      saveToLocal();
-      closeConfirmModal();
-      renderAll();
-      showToast('Habit dihapus');
-      await deleteHabitFromSupabase(id);
-    }
-
-    // ==========================================
-    // 6. RENDER UI & ANALITIK
-    // ==========================================
     function renderStatsAndGamification() {
       const today = getTodayISO();
       const totalHabits = state.habits.length;
       let doneToday = 0;
-      let maxCurrentStreak = 0;
-      let maxBestStreak = 0;
+      let maxCurrent = 0;
+      let maxBest = 0;
       let totalCompletions = 0;
 
       state.habits.forEach(h => {
-        const logs = state.logs[h.id] || [];
+        const logs = Array.isArray(state.logs[h.id]) ? state.logs[h.id] : [];
         totalCompletions += logs.length;
         if (logs.includes(today)) doneToday++;
-        const { current, best } = calculateStreaks(h.id);
-        if (current > maxCurrentStreak) maxCurrentStreak = current;
-        if (best > maxBestStreak) maxBestStreak = best;
+        const st = calculateStreaks(h.id);
+        if (st.current > maxCurrent) maxCurrent = st.current;
+        if (st.best > maxBest) maxBest = st.best;
       });
 
-      const percent = totalHabits > 0 ? Math.round((doneToday / totalHabits) * 100) : 0;
+      const pct = totalHabits > 0 ? Math.round((doneToday / totalHabits) * 100) : 0;
+      const ring = document.getElementById("todayProgressRing");
+      if (ring) {
+        ring.style.strokeDashoffset = String(138.23 - (pct / 100) * 138.23);
+      }
 
-      // Update Circular Progress Ring (circumference = 2 * pi * 24 ≈ 150.8)
-      const ring = document.getElementById('todayProgressRing');
-      const offset = 150.8 - (percent / 100) * 150.8;
-      ring.style.strokeDashoffset = offset;
+      document.getElementById("statTodayPercent").textContent = `${pct}%`;
+      document.getElementById("statTodayCount").textContent = `${doneToday} dari ${totalHabits} selesai`;
+      document.getElementById("statCurrentStreak").textContent = String(maxCurrent);
+      document.getElementById("statBestStreak").textContent = String(maxBest);
+      document.getElementById("statTotalDone").textContent = String(totalCompletions);
 
-      document.getElementById('statTodayPercent').textContent = `${percent}%`;
-      document.getElementById('statTodayCount').textContent = `${doneToday} dari ${totalHabits} selesai`;
-      document.getElementById('statCurrentStreak').textContent = maxCurrentStreak;
-      document.getElementById('statBestStreak').textContent = maxBestStreak;
-      document.getElementById('statTotalDone').textContent = totalCompletions;
-
-      // Gamification XP (10 XP per completion, 100 XP per level)
       const totalXP = totalCompletions * 10;
       const level = Math.floor(totalXP / 100) + 1;
       const xpInLevel = totalXP % 100;
-      const ranks = ['Pemula Konsisten', 'Pejuang Rutinitas', 'Ahli Disiplin', 'Master Kebiasaan', 'Legenda Produktif'];
-      const rankTitle = ranks[Math.min(level - 1, ranks.length - 1)];
+      const ranks = ["Pemula Istiqamah", "Pejuang Rutinitas", "Ahli Disiplin", "Master Kebiasaan", "Legenda Produktif"];
 
-      document.getElementById('xpLevel').textContent = level;
-      document.getElementById('xpRankTitle').textContent = rankTitle;
-      document.getElementById('xpCurrent').textContent = totalXP;
-      document.getElementById('xpProgressBar').style.width = `${xpInLevel}%`;
+      document.getElementById("xpLevel").textContent = String(level);
+      document.getElementById("xpRankTitle").textContent = ranks[Math.min(level - 1, ranks.length - 1)];
+      document.getElementById("xpCurrent").textContent = String(totalXP);
+      document.getElementById("xpProgressBar").style.width = `${xpInLevel}%`;
 
-      // Confetti jika 100% selesai hari ini
-      if (totalHabits > 0 && percent === 100 && !state.confettiFiredToday) {
+      if (totalHabits > 0 && pct === 100 && !state.confettiFiredToday) {
         state.confettiFiredToday = true;
-        if (window.confetti) {
-          confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
-        }
-        showToast('Luar biasa! Semua habit hari ini selesai 100% 🎉');
-      } else if (percent < 100) {
+        triggerCanvasConfetti();
+        showToast("Masya Allah! Semua habit hari ini tuntas 100%");
+      } else if (pct < 100) {
         state.confettiFiredToday = false;
       }
     }
 
     function renderTodayList() {
-      const container = document.getElementById('checklistContainer');
+      const container = document.getElementById("checklistContainer");
       const today = getTodayISO();
 
-      const filtered = state.selectedCategory === 'Semua'
+      const filtered = state.selectedCategory === "Semua"
         ? state.habits
         : state.habits.filter(h => h.category === state.selectedCategory);
 
       if (filtered.length === 0) {
         container.innerHTML = `
-          <div class="text-center py-12 px-4 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl">
-            <p class="text-slate-500 dark:text-slate-400 text-sm">Belum ada habit di kategori ini. Yuk tambah habit baru!</p>
+          <div style="text-align:center;padding:2.5rem 1rem;border:2px dashed var(--border-color);border-radius:1.25rem;">
+            <p style="margin:0;font-size:0.875rem;color:var(--text-muted);">Belum ada habit pada kategori ini. Tekan tombol tambah untuk membuat habit baru.</p>
           </div>
         `;
-        return;
-      }
+      } else {
+        container.innerHTML = filtered.map(h => {
+          const isDone = (state.logs[h.id] || []).includes(today);
+          const { current } = calculateStreaks(h.id);
+          const hex = (COLOR_MAP[h.color] || COLOR_MAP.indigo).hex;
 
-      container.innerHTML = filtered.map(h => {
-        const isDone = (state.logs[h.id] || []).includes(today);
-        const { current } = calculateStreaks(h.id);
-        const c = COLOR_MAP[h.color] || COLOR_MAP.indigo;
-
-        return `
-          <div class="group flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border transition-all duration-200 ${isDone ? 'bg-slate-50/70 dark:bg-slate-950/40 border-slate-200/70 dark:border-slate-800/70' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700 hover:shadow-sm'}">
-            <div class="flex items-center gap-3.5 min-w-0">
-              <button data-action="toggle-log" data-habit-id="${h.id}" data-date="${today}" type="button" aria-label="${isDone ? 'Batalkan Habit' : 'Tambah Centang Habit'}"
-                class="w-9 h-9 rounded-xl flex-shrink-0 flex items-center justify-center border-2 font-bold transition-all cursor-pointer active:scale-90 ${isDone ? `${c.bg} border-transparent text-white shadow-sm` : 'border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-indigo-500 hover:text-indigo-600'}">
-                ${isDone ? `<i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>` : `<i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>`}
-              </button>
-
-              <div class="w-10 h-10 rounded-xl ${c.soft} flex items-center justify-center text-xl flex-shrink-0">
-                ${h.emoji || '✨'}
-              </div>
-
-              <div class="min-w-0">
-                <p class="font-bold text-sm sm:text-base truncate transition ${isDone ? 'line-through text-slate-400 dark:text-slate-500' : ''}">${h.name}</p>
-                <div class="flex flex-wrap items-center gap-2 mt-0.5">
-                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md ${c.soft} ${c.text}">${h.category}</span>
-                  <span class="text-[11px] font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1">
-                    🔥 ${current} hari
-                  </span>
+          return `
+            <div class="habit-row ${isDone ? "is-done" : ""}">
+              <div class="habit-left">
+                <button type="button" data-action="toggle-log" data-habit-id="${h.id}" data-date="${today}"
+                  aria-label="${isDone ? "Batalkan habit" : "Tandai habit selesai"}"
+                  class="toggle-btn ${isDone ? "done" : ""}"
+                  style="${isDone ? `background:${hex};` : ""}">
+                  ${isDone ? svgIcon("check", 18) : svgIcon("plus", 18)}
+                </button>
+                <div class="habit-emoji">${h.emoji || "✨"}</div>
+                <div class="habit-meta">
+                  <p class="habit-name ${isDone ? "done" : ""}">${h.name}</p>
+                  <div class="habit-tags">
+                    <span class="cat-badge">${h.category}</span>
+                    <span class="streak-tag tabular-nums">🔥 ${current} hr</span>
+                  </div>
                 </div>
               </div>
+              <div class="habit-actions">
+                <button type="button" data-action="edit-habit" data-habit-id="${h.id}" class="action-icon-btn" aria-label="Edit Habit">${svgIcon("pencil", 16)}</button>
+                <button type="button" data-action="delete-habit" data-habit-id="${h.id}" class="action-icon-btn danger" aria-label="Hapus Habit">${svgIcon("trash", 16)}</button>
+              </div>
             </div>
-
-            <div class="flex items-center gap-1 flex-shrink-0">
-              <button data-action="edit-habit" data-habit-id="${h.id}" type="button" title="Edit" class="p-2 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
-                <i data-lucide="pencil" class="w-4 h-4"></i>
-              </button>
-              <button data-action="delete-habit" data-habit-id="${h.id}" type="button" title="Hapus" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join("");
+      }
 
       renderTodayPlusLists(filtered, today);
     }
 
     function renderTodayPlusLists(filteredHabits, todayIso) {
-      const todoContainer = document.getElementById('todayPlusTodoList');
-      const doneContainer = document.getElementById('todayPlusDoneList');
-      const summaryEl = document.getElementById('todayPlusSummary');
-      const todoCountEl = document.getElementById('plusTodoCount');
-      const doneCountEl = document.getElementById('plusDoneCount');
-
-      if (!todoContainer || !doneContainer) return;
-
+      const todoEl = document.getElementById("todayPlusTodoList");
+      const doneEl = document.getElementById("todayPlusDoneList");
       const todoItems = filteredHabits.filter(h => !(state.logs[h.id] || []).includes(todayIso));
       const doneItems = filteredHabits.filter(h => (state.logs[h.id] || []).includes(todayIso));
 
-      if (summaryEl) summaryEl.textContent = `${doneItems.length}/${filteredHabits.length} selesai`;
-      if (todoCountEl) todoCountEl.textContent = todoItems.length;
-      if (doneCountEl) doneCountEl.textContent = doneItems.length;
+      document.getElementById("todayPlusSummary").textContent = `${doneItems.length}/${filteredHabits.length} selesai`;
+      document.getElementById("plusTodoCount").textContent = String(todoItems.length);
+      document.getElementById("plusDoneCount").textContent = String(doneItems.length);
 
-      todoContainer.innerHTML = todoItems.length === 0
-        ? `<p class="text-xs text-slate-400 py-2">Semua habit sudah ditandai ✓</p>`
+      todoEl.innerHTML = todoItems.length === 0
+        ? `<p style="margin:0;padding:0.4rem 0;font-size:0.75rem;color:var(--text-muted);">Semua rencana sudah ditandai ✓</p>`
         : todoItems.map(h => `
-            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
-              <span class="text-xs font-semibold truncate">${h.emoji || '✨'} ${h.name}</span>
-              <button data-action="toggle-log" data-habit-id="${h.id}" data-date="${todayIso}" type="button" title="Tandai selesai"
-                class="w-7 h-7 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center flex-shrink-0 transition cursor-pointer active:scale-90">
-                <i data-lucide="plus" class="w-4 h-4 stroke-[2.75]"></i>
-              </button>
+            <div class="plus-item">
+              <span class="plus-item-label">${h.emoji || "✨"} ${h.name}</span>
+              <button type="button" data-action="toggle-log" data-habit-id="${h.id}" data-date="${todayIso}" class="mini-sign-btn add" aria-label="Tandai selesai">${svgIcon("plus", 18)}</button>
             </div>
-          `).join('');
+          `).join("");
 
-      doneContainer.innerHTML = doneItems.length === 0
-        ? `<p class="text-xs text-slate-400 py-2">Belum ada yang ditandai</p>`
+      doneEl.innerHTML = doneItems.length === 0
+        ? `<p style="margin:0;padding:0.4rem 0;font-size:0.75rem;color:var(--text-muted);">Belum ada habit yang selesai</p>`
         : doneItems.map(h => `
-            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50">
-              <span class="text-xs font-semibold text-emerald-800 dark:text-emerald-300 truncate">${h.emoji || '✨'} ${h.name}</span>
-              <button data-action="toggle-log" data-habit-id="${h.id}" data-date="${todayIso}" type="button" title="Batalkan centang"
-                class="w-7 h-7 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center flex-shrink-0 transition cursor-pointer active:scale-90">
-                <i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>
-              </button>
+            <div class="plus-item">
+              <span class="plus-item-label" style="color:var(--emerald);">${h.emoji || "✨"} ${h.name}</span>
+              <button type="button" data-action="toggle-log" data-habit-id="${h.id}" data-date="${todayIso}" class="mini-sign-btn done" aria-label="Batalkan centang">${svgIcon("check", 18)}</button>
             </div>
-          `).join('');
-    }
-
-    function renderWeeklyGrid() {
-      const days = getLast7Days();
-      const headerEl = document.getElementById('weeklyTableHeader');
-      const bodyEl = document.getElementById('weeklyTableBody');
-
-      headerEl.innerHTML = `
-        <th class="py-3 pr-4">Habit</th>
-        ${days.map(d => `
-          <th class="py-3 px-2 text-center">
-            <div class="${d.isToday ? 'text-indigo-600 dark:text-indigo-400 font-bold' : ''}">${d.label}</div>
-            <div class="text-[11px] font-normal text-slate-400">${d.dateNum}</div>
-          </th>
-        `).join('')}
-        <th class="py-3 pl-4 text-right">Streak</th>
-      `;
-
-      if (state.habits.length === 0) {
-        bodyEl.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-sm text-slate-500">Belum ada habit.</td></tr>`;
-        return;
-      }
-
-      bodyEl.innerHTML = state.habits.map(h => {
-        const logs = state.logs[h.id] || [];
-        const c = COLOR_MAP[h.color] || COLOR_MAP.indigo;
-        const { current } = calculateStreaks(h.id);
-
-        return `
-          <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition">
-            <td class="py-3.5 pr-4">
-              <div class="flex items-center gap-2.5">
-                <span class="text-lg">${h.emoji || '✨'}</span>
-                <div>
-                  <p class="font-semibold text-sm">${h.name}</p>
-                  <span class="text-[11px] ${c.text}">${h.category}</span>
-                </div>
-              </div>
-            </td>
-            ${days.map(d => {
-              const done = logs.includes(d.iso);
-              return `
-                <td class="py-3.5 px-2 text-center">
-                  <button data-action="toggle-log" data-habit-id="${h.id}" data-date="${d.iso}" type="button"
-                    class="w-8 h-8 mx-auto rounded-xl flex items-center justify-center transition cursor-pointer active:scale-90 ${done ? `${c.bg} text-white shadow-sm` : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'}">
-                    ${done ? `<i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>` : `<i data-lucide="plus" class="w-3.5 h-3.5"></i>`}
-                  </button>
-                </td>
-              `;
-            }).join('')}
-            <td class="py-3.5 pl-4 text-right font-bold text-sm text-amber-500">🔥 ${current}</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function renderAnalytics() {
-      const rangeCount = state.trendRangeDays === 14 ? 14 : 7;
-      const days = getLastNDays(rangeCount);
-      const labels = days.map(d => `${d.label} ${d.dateNum}`);
-      const totalHabits = state.habits.length;
-
-      const dataCounts = days.map(d => {
-        let count = 0;
-        state.habits.forEach(h => {
-          if ((state.logs[h.id] || []).includes(d.iso)) count++;
-        });
-        return count;
-      });
-
-      const dataPercents = dataCounts.map(c => (totalHabits > 0 ? Math.round((c / totalHabits) * 100) : 0));
-
-      document.getElementById('trendSubtitle').textContent = `Jumlah habit selesai & persentase ${rangeCount} hari terakhir`;
-
-      const ctx = document.getElementById('weeklyChart').getContext('2d');
-      const isDark = document.documentElement.classList.contains('dark');
-      const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.22)';
-      const textColor = isDark ? '#94a3b8' : '#64748b';
-
-      if (state.chartInstance) {
-        state.chartInstance.destroy();
-      }
-
-      state.chartInstance = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels,
-          datasets: [
-            {
-              type: 'bar',
-              label: 'Habit Selesai',
-              data: dataCounts,
-              backgroundColor: 'rgba(99, 102, 241, 0.85)',
-              borderRadius: 8,
-              borderSkipped: false,
-              barThickness: rangeCount === 14 ? 16 : 26,
-              yAxisID: 'y'
-            },
-            {
-              type: 'line',
-              label: 'Persentase (%)',
-              data: dataPercents,
-              borderColor: '#10b981',
-              backgroundColor: '#10b981',
-              borderWidth: 2.5,
-              tension: 0.35,
-              pointRadius: 3.5,
-              yAxisID: 'y1'
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: {
-            legend: {
-              display: true,
-              labels: { color: textColor, boxWidth: 12, font: { size: 11 } }
-            }
-          },
-          scales: {
-            y: {
-              beginAtZero: true,
-              position: 'left',
-              ticks: { stepSize: 1, color: textColor },
-              grid: { color: gridColor }
-            },
-            y1: {
-              beginAtZero: true,
-              max: 100,
-              position: 'right',
-              ticks: { color: '#10b981', callback: v => `${v}%` },
-              grid: { drawOnChartArea: false }
-            },
-            x: {
-              ticks: { color: textColor, font: { size: 11 } },
-              grid: { display: false }
-            }
-          }
-        }
-      });
-
-      // Performa Kategori + Doughnut Chart
-      const catList = document.getElementById('categoryAnalyticsList');
-      const categories = getAllCategories();
-      const catStats = categories.map(cat => {
-        const catHabits = state.habits.filter(h => h.category === cat);
-        const possible = catHabits.length * rangeCount;
-        let done = 0;
-        catHabits.forEach(h => {
-          const logs = state.logs[h.id] || [];
-          days.forEach(d => { if (logs.includes(d.iso)) done++; });
-        });
-        const pct = possible > 0 ? Math.round((done / possible) * 100) : 0;
-        return { cat, done, possible, pct };
-      });
-
-      const catCtx = document.getElementById('categoryChart').getContext('2d');
-      if (state.categoryChartInstance) {
-        state.categoryChartInstance.destroy();
-      }
-      const palette = ['#10b981', '#0ea5e9', '#6366f1', '#f59e0b', '#f43f5e', '#8b5cf6', '#14b8a6'];
-      state.categoryChartInstance = new Chart(catCtx, {
-        type: 'doughnut',
-        data: {
-          labels: catStats.map(s => s.cat),
-          datasets: [{
-            data: catStats.map(s => s.done),
-            backgroundColor: catStats.map((_, idx) => palette[idx % palette.length]),
-            borderWidth: 0
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: '62%',
-          plugins: {
-            legend: {
-              position: 'right',
-              labels: { color: textColor, boxWidth: 10, font: { size: 11 } }
-            }
-          }
-        }
-      });
-
-      catList.innerHTML = catStats.map(s => `
-        <div>
-          <div class="flex justify-between text-xs font-semibold mb-1">
-            <span>${s.cat} <span class="text-[11px] font-normal text-slate-400">(${s.done}/${s.possible})</span></span>
-            <span class="text-indigo-600 dark:text-indigo-400">${s.pct}%</span>
-          </div>
-          <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-            <div class="h-full bg-indigo-500 rounded-full transition-all duration-500" style="width: ${s.pct}%"></div>
-          </div>
-        </div>
-      `).join('');
-
-      renderDailyBreakdown();
-    }
-
-    function renderDailyBreakdown() {
-      const last7 = getLast7Days();
-      const todayIso = getTodayISO();
-      const dateSelect = document.getElementById('dailyBreakdownDateSelect');
-
-      if (!state.selectedBreakdownDate || !last7.some(d => d.iso === state.selectedBreakdownDate)) {
-        state.selectedBreakdownDate = todayIso;
-      }
-
-      dateSelect.innerHTML = [...last7].reverse().map(d => {
-        const suffix = d.isToday ? ' (Hari Ini)' : '';
-        return `<option value="${d.iso}" ${d.iso === state.selectedBreakdownDate ? 'selected' : ''}>${d.fullDateLabel}${suffix}</option>`;
-      }).join('');
-
-      const activeDay = last7.find(d => d.iso === state.selectedBreakdownDate) || last7[last7.length - 1];
-      const doneHabits = [];
-      const pendingHabits = [];
-
-      state.habits.forEach(h => {
-        const isDone = (state.logs[h.id] || []).includes(activeDay.iso);
-        if (isDone) doneHabits.push(h);
-        else pendingHabits.push(h);
-      });
-
-      document.getElementById('dailyBreakdownSubtitle').textContent = `Aktivitas pada ${activeDay.fullDateLabel}: ${doneHabits.length} sudah dilakukan, ${pendingHabits.length} belum dilakukan`;
-      document.getElementById('dailyBreakdownSummaryBadge').textContent = `${doneHabits.length}/${state.habits.length} selesai`;
-      document.getElementById('dailyDoneCount').textContent = doneHabits.length;
-      document.getElementById('dailyPendingCount').textContent = pendingHabits.length;
-
-      const doneListEl = document.getElementById('dailyDoneList');
-      const pendingListEl = document.getElementById('dailyPendingList');
-
-      doneListEl.innerHTML = doneHabits.length === 0
-        ? `<p class="text-xs text-slate-400 py-2">Belum ada habit yang selesai pada tanggal ini.</p>`
-        : doneHabits.map(h => `
-            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/25 border border-emerald-200/60 dark:border-emerald-900/40">
-              <div class="min-w-0">
-                <p class="text-xs font-bold truncate">${h.emoji || '✨'} ${h.name}</p>
-                <span class="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">${h.category}</span>
-              </div>
-              <button data-action="toggle-log" data-habit-id="${h.id}" data-date="${activeDay.iso}" type="button" title="Batalkan"
-                class="w-7 h-7 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center flex-shrink-0 transition cursor-pointer">
-                <i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>
-              </button>
-            </div>
-          `).join('');
-
-      pendingListEl.innerHTML = pendingHabits.length === 0
-        ? `<p class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold py-2">Semua habit sudah selesai ✓</p>`
-        : pendingHabits.map(h => `
-            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950/50 border border-slate-200/70 dark:border-slate-800">
-              <div class="min-w-0">
-                <p class="text-xs font-bold truncate">${h.emoji || '✨'} ${h.name}</p>
-                <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">${h.category}</span>
-              </div>
-              <button data-action="toggle-log" data-habit-id="${h.id}" data-date="${activeDay.iso}" type="button" title="Tandai selesai"
-                class="w-7 h-7 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center flex-shrink-0 transition cursor-pointer">
-                <i data-lucide="plus" class="w-3.5 h-3.5 stroke-[2.75]"></i>
-              </button>
-            </div>
-          `).join('');
-
-      // Grafik Komposisi Kategori pada Tanggal Terpilih
-      const breakdownCtx = document.getElementById('dailyBreakdownChart');
-      if (breakdownCtx) {
-        const isDark = document.documentElement.classList.contains('dark');
-        const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.22)';
-        const textColor = isDark ? '#94a3b8' : '#64748b';
-        const categories = getAllCategories();
-        const doneByCat = categories.map(cat => doneHabits.filter(h => h.category === cat).length);
-        const palette = ['#10b981', '#0ea5e9', '#6366f1', '#f59e0b', '#f43f5e', '#8b5cf6', '#14b8a6'];
-
-        if (state.dailyBreakdownChartInstance) {
-          state.dailyBreakdownChartInstance.destroy();
-        }
-
-        state.dailyBreakdownChartInstance = new Chart(breakdownCtx.getContext('2d'), {
-          type: 'bar',
-          data: {
-            labels: categories,
-            datasets: [{
-              label: 'Selesai',
-              data: doneByCat,
-              backgroundColor: categories.map((_, idx) => palette[idx % palette.length]),
-              borderRadius: 8
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-              y: { beginAtZero: true, ticks: { stepSize: 1, color: textColor }, grid: { color: gridColor } },
-              x: { ticks: { color: textColor, font: { size: 10 } }, grid: { display: false } }
-            }
-          }
-        });
-      }
+          `).join("");
     }
 
     function renderQuickCharts() {
@@ -1501,73 +2531,168 @@ CREATE TABLE IF NOT EXISTS habit_logs (
         });
         return c;
       });
+      drawBarChart("quickTrendCanvas", labels, counts, "#6366f1");
 
-      const isDark = document.documentElement.classList.contains('dark');
-      const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.22)';
-      const textColor = isDark ? '#94a3b8' : '#64748b';
+      const doneTodayHabits = state.habits.filter(h => (state.logs[h.id] || []).includes(todayIso));
+      document.getElementById("quickTodaySummary").textContent = `${doneTodayHabits.length}/${state.habits.length} selesai`;
 
-      const quickTrendCtx = document.getElementById('quickTrendChart');
-      if (quickTrendCtx) {
-        if (state.quickTrendChartInstance) state.quickTrendChartInstance.destroy();
-        state.quickTrendChartInstance = new Chart(quickTrendCtx.getContext('2d'), {
-          type: 'bar',
-          data: {
-            labels,
-            datasets: [{
-              label: 'Habit Selesai',
-              data: counts,
-              backgroundColor: 'rgba(99, 102, 241, 0.85)',
-              borderRadius: 8
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-              y: { beginAtZero: true, ticks: { stepSize: 1, color: textColor }, grid: { color: gridColor } },
-              x: { ticks: { color: textColor, font: { size: 10 } }, grid: { display: false } }
-            }
-          }
+      const cats = getAllCategories();
+      const catVals = cats.map(cat => doneTodayHabits.filter(h => h.category === cat).length);
+      drawBarChart("quickCategoryCanvas", cats.map(c => c.slice(0, 6)), catVals, "#10b981");
+    }
+
+    function renderWeeklyGrid() {
+      const days = getLast7Days();
+      const headEl = document.getElementById("weeklyTableHeader");
+      const bodyEl = document.getElementById("weeklyTableBody");
+
+      headEl.innerHTML = `
+        <th style="padding-right:0.75rem;">Habit</th>
+        ${days.map(d => `
+          <th style="text-align:center;">
+            <div style="${d.isToday ? "color:var(--primary);font-weight:800;" : ""}">${d.label}</div>
+            <div style="font-size:0.6875rem;color:var(--text-muted);">${d.dateNum}</div>
+          </th>
+        `).join("")}
+        <th style="text-align:right;padding-left:0.5rem;">Streak</th>
+      `;
+
+      if (state.habits.length === 0) {
+        bodyEl.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:2rem;font-size:0.85rem;color:var(--text-muted);">Belum ada habit.</td></tr>`;
+        return;
+      }
+
+      bodyEl.innerHTML = state.habits.map(h => {
+        const logs = state.logs[h.id] || [];
+        const hex = (COLOR_MAP[h.color] || COLOR_MAP.indigo).hex;
+        const { current } = calculateStreaks(h.id);
+
+        return `
+          <tr>
+            <td style="padding-right:0.75rem;">
+              <div style="display:flex;align-items:center;gap:0.5rem;">
+                <span style="font-size:1.1rem;">${h.emoji || "✨"}</span>
+                <div>
+                  <div style="font-size:0.85rem;font-weight:700;">${h.name}</div>
+                  <div style="font-size:0.6875rem;color:var(--text-muted);">${h.category}</div>
+                </div>
+              </div>
+            </td>
+            ${days.map(d => {
+              const done = logs.includes(d.iso);
+              return `
+                <td style="text-align:center;">
+                  <button type="button" data-action="toggle-log" data-habit-id="${h.id}" data-date="${d.iso}"
+                    class="week-cell-btn ${done ? "done" : ""}" style="${done ? `background:${hex};` : ""}">
+                    ${done ? svgIcon("check", 16) : svgIcon("plus", 16)}
+                  </button>
+                </td>
+              `;
+            }).join("")}
+            <td style="text-align:right;font-weight:800;font-size:0.85rem;color:var(--amber);" class="tabular-nums">🔥 ${current}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderAnalytics() {
+      const rangeN = state.trendRangeDays === 14 ? 14 : 7;
+      const days = getLastNDays(rangeN);
+      const labels = days.map(d => `${d.label} ${d.dateNum}`);
+      const totalHabits = state.habits.length;
+
+      const counts = days.map(d => {
+        let c = 0;
+        state.habits.forEach(h => {
+          if ((state.logs[h.id] || []).includes(d.iso)) c++;
         });
-      }
+        return c;
+      });
+      const percents = counts.map(c => (totalHabits > 0 ? Math.round((c / totalHabits) * 100) : 0));
 
-      const todayDoneHabits = state.habits.filter(h => (state.logs[h.id] || []).includes(todayIso));
-      const quickTodaySummary = document.getElementById('quickTodaySummary');
-      if (quickTodaySummary) {
-        quickTodaySummary.textContent = `${todayDoneHabits.length}/${state.habits.length} selesai`;
-      }
+      document.getElementById("trendSubtitle").textContent = `Jumlah habit selesai & persentase ${rangeN} hari terakhir`;
+      drawComboTrendChart("trendMainCanvas", labels, counts, percents);
 
-      const quickCatCtx = document.getElementById('quickTodayCategoryChart');
-      if (quickCatCtx) {
-        const categories = getAllCategories();
-        const catCounts = categories.map(cat => todayDoneHabits.filter(h => h.category === cat).length);
-        const palette = ['#10b981', '#0ea5e9', '#6366f1', '#f59e0b', '#f43f5e', '#8b5cf6', '#14b8a6'];
-
-        if (state.quickTodayCategoryChartInstance) state.quickTodayCategoryChartInstance.destroy();
-        state.quickTodayCategoryChartInstance = new Chart(quickCatCtx.getContext('2d'), {
-          type: 'bar',
-          data: {
-            labels: categories,
-            datasets: [{
-              label: 'Dilakukan Hari Ini',
-              data: catCounts,
-              backgroundColor: categories.map((_, idx) => palette[idx % palette.length]),
-              borderRadius: 6
-            }]
-          },
-          options: {
-            indexAxis: 'y',
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-              x: { beginAtZero: true, ticks: { stepSize: 1, color: textColor }, grid: { color: gridColor } },
-              y: { ticks: { color: textColor, font: { size: 10 } }, grid: { display: false } }
-            }
-          }
+      const categories = getAllCategories();
+      const catStats = categories.map(cat => {
+        const catHabits = state.habits.filter(h => h.category === cat);
+        const possible = catHabits.length * rangeN;
+        let done = 0;
+        catHabits.forEach(h => {
+          const logs = state.logs[h.id] || [];
+          days.forEach(d => { if (logs.includes(d.iso)) done++; });
         });
+        const pct = possible > 0 ? Math.round((done / possible) * 100) : 0;
+        return { cat, done, possible, pct };
+      });
+
+      drawDonutChart("categoryDonutCanvas", catStats.map(s => s.cat), catStats.map(s => s.done));
+
+      document.getElementById("categoryAnalyticsList").innerHTML = catStats.map(s => `
+        <div>
+          <div class="cat-prog-row tabular-nums">
+            <span>${s.cat} <span style="color:var(--text-muted);font-weight:500;">(${s.done}/${s.possible})</span></span>
+            <span style="color:var(--primary);font-weight:800;">${s.pct}%</span>
+          </div>
+          <div class="progress-track" style="height:0.35rem;">
+            <div class="progress-fill" style="width:${s.pct}%;background:var(--primary);"></div>
+          </div>
+        </div>
+      `).join("");
+
+      renderDailyBreakdown();
+    }
+
+    function renderDailyBreakdown() {
+      const last7 = getLast7Days();
+      const todayIso = getTodayISO();
+      const selectEl = document.getElementById("dailyBreakdownDateSelect");
+
+      if (!state.selectedBreakdownDate || !last7.some(d => d.iso === state.selectedBreakdownDate)) {
+        state.selectedBreakdownDate = todayIso;
       }
+
+      selectEl.innerHTML = [...last7].reverse().map(d => {
+        const suffix = d.isToday ? " (Hari Ini)" : "";
+        return `<option value="${d.iso}" ${d.iso === state.selectedBreakdownDate ? "selected" : ""}>${d.fullDateLabel}${suffix}</option>`;
+      }).join("");
+
+      const activeDay = last7.find(d => d.iso === state.selectedBreakdownDate) || last7[last7.length - 1];
+      const doneHabits = state.habits.filter(h => (state.logs[h.id] || []).includes(activeDay.iso));
+      const pendingHabits = state.habits.filter(h => !(state.logs[h.id] || []).includes(activeDay.iso));
+
+      document.getElementById("dailyBreakdownSubtitle").textContent = `Pada ${activeDay.fullDateLabel}: ${doneHabits.length} sudah dilakukan, ${pendingHabits.length} belum dilakukan`;
+      document.getElementById("dailyBreakdownSummaryBadge").textContent = `${doneHabits.length}/${state.habits.length} selesai`;
+      document.getElementById("dailyDoneCount").textContent = String(doneHabits.length);
+      document.getElementById("dailyPendingCount").textContent = String(pendingHabits.length);
+
+      document.getElementById("dailyDoneList").innerHTML = doneHabits.length === 0
+        ? `<p style="margin:0;padding:0.35rem 0;font-size:0.75rem;color:var(--text-muted);">Belum ada habit selesai pada tanggal ini.</p>`
+        : doneHabits.map(h => `
+            <div class="plus-item">
+              <div style="min-width:0;">
+                <div class="plus-item-label">${h.emoji || "✨"} ${h.name}</div>
+                <div style="font-size:0.65rem;color:var(--emerald);font-weight:700;">${h.category}</div>
+              </div>
+              <button type="button" data-action="toggle-log" data-habit-id="${h.id}" data-date="${activeDay.iso}" class="mini-sign-btn done" aria-label="Batalkan">${svgIcon("check", 16)}</button>
+            </div>
+          `).join("");
+
+      document.getElementById("dailyPendingList").innerHTML = pendingHabits.length === 0
+        ? `<p style="margin:0;padding:0.35rem 0;font-size:0.75rem;color:var(--emerald);font-weight:700;">Semua habit sudah selesai ✓</p>`
+        : pendingHabits.map(h => `
+            <div class="plus-item">
+              <div style="min-width:0;">
+                <div class="plus-item-label">${h.emoji || "✨"} ${h.name}</div>
+                <div style="font-size:0.65rem;color:var(--text-muted);font-weight:700;">${h.category}</div>
+              </div>
+              <button type="button" data-action="toggle-log" data-habit-id="${h.id}" data-date="${activeDay.iso}" class="mini-sign-btn add" aria-label="Tandai selesai">${svgIcon("plus", 16)}</button>
+            </div>
+          `).join("");
+
+      const cats = getAllCategories();
+      const catDoneVals = cats.map(c => doneHabits.filter(h => h.category === c).length);
+      drawBarChart("dailyBreakdownCanvas", cats.map(c => c.slice(0, 6)), catDoneVals, "#059669");
     }
 
     function renderAll() {
@@ -1576,205 +2701,279 @@ CREATE TABLE IF NOT EXISTS habit_logs (
       renderTodayList();
       renderQuickCharts();
       renderWeeklyGrid();
-      if (state.activeTab === 'analytics') renderAnalytics();
-      lucide.createIcons();
+      if (state.activeTab === "analytics") {
+        renderAnalytics();
+      }
     }
 
-    // ==========================================
-    // 7. MODAL HELPERS & EVENTS
-    // ==========================================
+    /* =========================================================================
+       9. AKSI USER, MODAL & INISIALISASI
+       ========================================================================= */
+    async function toggleHabitLog(habitId, dateIso) {
+      if (!habitId || !dateIso) return;
+      if (!Array.isArray(state.logs[habitId])) state.logs[habitId] = [];
+
+      const idx = state.logs[habitId].indexOf(dateIso);
+      let isDone = false;
+      if (idx > -1) {
+        state.logs[habitId].splice(idx, 1);
+        isDone = false;
+      } else {
+        state.logs[habitId].push(dateIso);
+        isDone = true;
+      }
+
+      saveToLocal();
+      renderAll();
+      await syncLogToggle(habitId, dateIso, isDone);
+    }
+
     function selectColor(color) {
-      document.getElementById('habitColorInput').value = color;
-      document.querySelectorAll('.color-btn').forEach(btn => {
-        if (btn.dataset.color === color) {
-          btn.classList.add('ring-2', 'ring-offset-2', 'dark:ring-offset-slate-900', COLOR_MAP[color].ring);
-        } else {
-          btn.classList.remove('ring-2', 'ring-offset-2', 'dark:ring-offset-slate-900', 'ring-indigo-500', 'ring-emerald-500', 'ring-amber-500', 'ring-rose-500', 'ring-sky-500', 'ring-violet-500');
-        }
+      const valid = COLOR_MAP[color] ? color : "indigo";
+      document.getElementById("habitColorInput").value = valid;
+      document.querySelectorAll(".color-swatch").forEach(btn => {
+        btn.classList.toggle("selected", btn.dataset.color === valid);
       });
     }
 
-    function openHabitModal() {
-      document.getElementById('habitModalTitle').textContent = 'Tambah Habit Baru';
-      document.getElementById('habitForm').reset();
-      document.getElementById('habitIdInput').value = '';
-      selectColor('indigo');
-      document.getElementById('habitModal').classList.replace('hidden', 'flex');
+    function openAddModal() {
+      document.getElementById("habitModalTitle").textContent = "Tambah Habit Baru";
+      document.getElementById("habitForm").reset();
+      document.getElementById("habitIdInput").value = "";
+      renderCategoryControls();
+      selectColor("indigo");
+      document.getElementById("habitModal").classList.remove("hidden");
     }
 
-    function openEditModal(id) {
-      const h = state.habits.find(item => item.id === id);
+    function openEditModal(habitId) {
+      const h = state.habits.find(item => item.id === habitId);
       if (!h) return;
-      document.getElementById('habitModalTitle').textContent = 'Edit Habit';
-      document.getElementById('habitIdInput').value = h.id;
-      document.getElementById('habitNameInput').value = h.name;
-      document.getElementById('habitEmojiInput').value = h.emoji || '✨';
-      document.getElementById('habitCategoryInput').value = h.category;
-      document.getElementById('habitTargetInput').value = h.target;
-      selectColor(h.color);
-      document.getElementById('habitModal').classList.replace('hidden', 'flex');
+      renderCategoryControls();
+      document.getElementById("habitModalTitle").textContent = "Edit Habit";
+      document.getElementById("habitIdInput").value = h.id;
+      document.getElementById("habitNameInput").value = h.name;
+      document.getElementById("habitEmojiInput").value = h.emoji || "✨";
+      document.getElementById("habitCategoryInput").value = h.category || "Ibadah";
+      document.getElementById("habitTargetInput").value = h.target || "7";
+      selectColor(h.color || "indigo");
+      document.getElementById("habitModal").classList.remove("hidden");
     }
 
     function closeHabitModal() {
-      document.getElementById('habitModal').classList.replace('flex', 'hidden');
+      document.getElementById("habitModal").classList.add("hidden");
     }
 
-    function openConfirmModal(id) {
-      state.deleteTargetId = id;
-      document.getElementById('confirmModal').classList.replace('hidden', 'flex');
+    function openConfirmModal(habitId) {
+      state.deleteTargetId = habitId;
+      document.getElementById("confirmModal").classList.remove("hidden");
     }
 
     function closeConfirmModal() {
       state.deleteTargetId = null;
-      document.getElementById('confirmModal').classList.replace('flex', 'hidden');
+      document.getElementById("confirmModal").classList.add("hidden");
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-      // Theme init
-      const savedTheme = localStorage.getItem(LOCAL_KEYS.THEME);
-      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-        document.documentElement.classList.add('dark');
+    async function handleSaveHabit(e) {
+      e.preventDefault();
+      const id = document.getElementById("habitIdInput").value.trim();
+      const name = document.getElementById("habitNameInput").value.trim();
+      const emoji = document.getElementById("habitEmojiInput").value || "✨";
+      const category = document.getElementById("habitCategoryInput").value || "Ibadah";
+      const target = document.getElementById("habitTargetInput").value || "7";
+      const color = document.getElementById("habitColorInput").value || "indigo";
+
+      if (!name) {
+        showToast("Nama habit wajib diisi");
+        return;
       }
 
-      updateGreetingAndDate();
-      renderCategoryControls();
-      lucide.createIcons();
-      initData();
+      let habitObj;
+      if (id) {
+        const idx = state.habits.findIndex(item => item.id === id);
+        if (idx > -1) {
+          state.habits[idx] = { ...state.habits[idx], name, emoji, category, target, color };
+          habitObj = state.habits[idx];
+        }
+        showToast("Habit berhasil diperbarui");
+      } else {
+        habitObj = { id: "h_" + Date.now(), name, emoji, category, target, color };
+        state.habits.push(habitObj);
+        if (!Array.isArray(state.logs[habitObj.id])) state.logs[habitObj.id] = [];
+        showToast("Habit baru ditambahkan");
+      }
 
-      // Tombol Ganti Kutipan Motivasi
-      document.getElementById('nextMotivationBtn').addEventListener('click', () => {
+      saveToLocal();
+      closeHabitModal();
+      renderAll();
+      await syncHabitUpsert(habitObj);
+    }
+
+    async function handleConfirmDelete() {
+      const id = state.deleteTargetId;
+      if (!id) return;
+      state.habits = state.habits.filter(item => item.id !== id);
+      delete state.logs[id];
+      saveToLocal();
+      closeConfirmModal();
+      renderAll();
+      showToast("Habit dihapus");
+      await syncHabitDelete(id);
+    }
+
+    function switchTab(tabName) {
+      const validTabs = ["today", "weekly", "analytics"];
+      const target = validTabs.includes(tabName) ? tabName : "today";
+      state.activeTab = target;
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === target);
+      });
+      document.querySelectorAll(".mobile-nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === target);
+      });
+
+      validTabs.forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        if (el) el.classList.toggle("hidden", t !== target);
+      });
+
+      if (target === "today") {
+        renderQuickCharts();
+      } else if (target === "analytics") {
+        renderAnalytics();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function mountStaticIcons() {
+      document.getElementById("desktopTabToday").innerHTML = `${svgIcon("list-checks", 15)}<span>Hari Ini</span>`;
+      document.getElementById("desktopTabWeekly").innerHTML = `${svgIcon("calendar", 15)}<span>Mingguan</span>`;
+      document.getElementById("desktopTabAnalytics").innerHTML = `${svgIcon("chart", 15)}<span>Analitik</span>`;
+
+      document.getElementById("mobileTabToday").innerHTML = `${svgIcon("list-checks", 18)}<span>Hari Ini</span>`;
+      document.getElementById("mobileTabWeekly").innerHTML = `${svgIcon("calendar", 18)}<span>Mingguan</span>`;
+      document.getElementById("mobileTabAnalytics").innerHTML = `${svgIcon("chart", 18)}<span>Analitik</span>`;
+      document.getElementById("mobileAddHabitBtn").innerHTML = `${svgIcon("plus", 18)}<span>+ Habit</span>`;
+
+      document.getElementById("openAddModalBtn").innerHTML = `${svgIcon("plus", 16)}<span>Tambah Habit</span>`;
+      document.getElementById("datePillIcon").innerHTML = svgIcon("calendar", 14);
+      document.getElementById("trophyIconBox").innerHTML = svgIcon("trophy", 18);
+      document.getElementById("shuffleIconBox").innerHTML = svgIcon("shuffle", 14);
+      document.getElementById("flameIconBox").innerHTML = svgIcon("flame", 18);
+      document.getElementById("awardIconBox").innerHTML = svgIcon("award", 18);
+      document.getElementById("sparkleIconBox").innerHTML = svgIcon("sparkles", 18);
+      document.getElementById("listPlusIconBox").innerHTML = svgIcon("list-checks", 18);
+      document.getElementById("closeHabitModalBtn").innerHTML = svgIcon("x", 18);
+      document.getElementById("confirmTrashIcon").innerHTML = svgIcon("trash", 22);
+      document.getElementById("toastIconBox").innerHTML = svgIcon("check-circle", 18);
+
+      updateThemeIcon();
+    }
+
+    function updateThemeIcon() {
+      const isDark = document.documentElement.classList.contains("dark");
+      document.getElementById("themeToggleBtn").innerHTML = isDark ? svgIcon("sun", 18) : svgIcon("moon", 18);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      try {
+        const savedTheme = localStorage.getItem(LOCAL_KEYS.THEME);
+        if (savedTheme === "dark" || (!savedTheme && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.classList.add("dark");
+        }
+      } catch (_) {}
+
+      mountStaticIcons();
+      updateGreetingAndDate();
+      loadFromLocal();
+      renderAll();
+      syncFromSupabaseIfAvailable();
+
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        const isDark = document.documentElement.classList.toggle("dark");
+        try { localStorage.setItem(LOCAL_KEYS.THEME, isDark ? "dark" : "light"); } catch (_) {}
+        updateThemeIcon();
+        renderQuickCharts();
+        if (state.activeTab === "analytics") renderAnalytics();
+      });
+
+      document.getElementById("nextMotivationBtn").addEventListener("click", () => {
         state.motivationOffset = (state.motivationOffset + 1) % DAILY_MOTIVATIONS.length;
         renderDailyMotivation();
-        lucide.createIcons();
       });
 
-      // Theme Toggle
-      document.getElementById('themeToggleBtn').addEventListener('click', () => {
-        const isDark = document.documentElement.classList.toggle('dark');
-        localStorage.setItem(LOCAL_KEYS.THEME, isDark ? 'dark' : 'light');
-        renderAll();
+      document.querySelectorAll(".tab-btn, .mobile-nav-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
       });
 
-      // Tambah Kategori Kustom
-      document.getElementById('addCustomCategoryBtn').addEventListener('click', () => {
-        const input = document.getElementById('customCategoryInput');
-        const newCat = input.value.trim();
-        if (!newCat) return;
-        const exists = getAllCategories().some(c => c.toLowerCase() === newCat.toLowerCase());
-        if (!exists) {
-          state.customCategories.push(newCat);
+      document.getElementById("openAddModalBtn").addEventListener("click", openAddModal);
+      document.getElementById("mobileAddHabitBtn").addEventListener("click", openAddModal);
+      document.getElementById("closeHabitModalBtn").addEventListener("click", closeHabitModal);
+      document.getElementById("cancelHabitBtn").addEventListener("click", closeHabitModal);
+      document.getElementById("habitForm").addEventListener("submit", handleSaveHabit);
+
+      document.getElementById("addCustomCategoryBtn").addEventListener("click", () => {
+        const input = document.getElementById("customCategoryInput");
+        const val = input.value.trim();
+        if (!val) return;
+        const all = getAllCategories();
+        const existing = all.find(c => c.toLowerCase() === val.toLowerCase());
+        if (!existing) {
+          state.customCategories.push(val);
           saveToLocal();
           renderCategoryControls();
-          lucide.createIcons();
         }
-        const matched = getAllCategories().find(c => c.toLowerCase() === newCat.toLowerCase()) || newCat;
-        document.getElementById('habitCategoryInput').value = matched;
-        input.value = '';
-        showToast(`Kategori "${matched}" siap digunakan`);
+        document.getElementById("habitCategoryInput").value = existing || val;
+        input.value = "";
+        showToast(`Kategori "${existing || val}" dipilih`);
       });
 
-      // Rentang Grafik 7 / 14 Hari
-      document.querySelectorAll('.range-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.trendRangeDays = Number(btn.dataset.range);
-          document.querySelectorAll('.range-btn').forEach(b => {
-            b.className = 'range-btn px-3 py-1 rounded-lg text-slate-600 dark:text-slate-300 transition';
+      document.querySelectorAll(".color-swatch").forEach(btn => {
+        btn.addEventListener("click", () => selectColor(btn.dataset.color));
+      });
+
+      document.querySelectorAll(".range-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.trendRangeDays = Number(btn.dataset.range) === 14 ? 14 : 7;
+          document.querySelectorAll(".range-btn").forEach(b => {
+            b.classList.toggle("active", Number(b.dataset.range) === state.trendRangeDays);
           });
-          btn.className = 'range-btn px-3 py-1 rounded-lg bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition';
           renderAnalytics();
-          lucide.createIcons();
         });
       });
 
-      // Filter Tanggal Breakdown Harian
-      document.getElementById('dailyBreakdownDateSelect').addEventListener('change', (e) => {
+      document.getElementById("dailyBreakdownDateSelect").addEventListener("change", (e) => {
         state.selectedBreakdownDate = e.target.value;
         renderDailyBreakdown();
-        lucide.createIcons();
       });
 
-      // Tabs Navigation
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const target = btn.dataset.tab;
-          state.activeTab = target;
+      document.getElementById("cancelDeleteBtn").addEventListener("click", closeConfirmModal);
+      document.getElementById("confirmDeleteBtn").addEventListener("click", handleConfirmDelete);
 
-          document.querySelectorAll('.tab-btn').forEach(b => {
-            b.classList.remove('border-indigo-600', 'text-indigo-600', 'dark:text-indigo-400');
-            b.classList.add('border-transparent', 'text-slate-500');
-          });
-          btn.classList.add('border-indigo-600', 'text-indigo-600', 'dark:text-indigo-400');
-          btn.classList.remove('border-transparent', 'text-slate-500');
+      // Event delegation untuk tombol dinamis (+ / ✓ / Edit / Hapus)
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-action]");
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const habitId = btn.dataset.habitId;
+        const dateIso = btn.dataset.date;
 
-          ['today', 'weekly', 'analytics'].forEach(t => {
-            document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== target);
-          });
-
-          if (target === 'analytics') renderAnalytics();
-        });
-      });
-
-      // Category Filters
-      document.querySelectorAll('.cat-filter-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.selectedCategory = btn.dataset.cat;
-          document.querySelectorAll('.cat-filter-btn').forEach(b => {
-            b.className = 'cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex-shrink-0';
-          });
-          btn.className = 'cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition flex-shrink-0';
-          renderTodayList();
-          lucide.createIcons();
-        });
-      });
-
-      // Modals
-      document.getElementById('openAddModalBtn').addEventListener('click', openHabitModal);
-      document.getElementById('closeHabitModalBtn').addEventListener('click', closeHabitModal);
-      document.getElementById('cancelHabitBtn').addEventListener('click', closeHabitModal);
-      document.getElementById('habitForm').addEventListener('submit', saveHabit);
-
-      // Event Delegation untuk tombol aksi dinamis (+ / ✓ / Edit / Hapus) agar selalu responsif
-      document.addEventListener('click', (e) => {
-        const actionBtn = e.target.closest('[data-action]');
-        if (!actionBtn) return;
-
-        const action = actionBtn.dataset.action;
-        const habitId = actionBtn.dataset.habitId;
-        const dateIso = actionBtn.dataset.date;
-
-        if (action === 'toggle-log' && habitId && dateIso) {
-          e.preventDefault();
+        if (action === "toggle-log" && habitId && dateIso) {
           toggleHabitLog(habitId, dateIso);
-        } else if (action === 'edit-habit' && habitId) {
-          e.preventDefault();
+        } else if (action === "edit-habit" && habitId) {
           openEditModal(habitId);
-        } else if (action === 'delete-habit' && habitId) {
-          e.preventDefault();
+        } else if (action === "delete-habit" && habitId) {
           openConfirmModal(habitId);
         }
       });
 
-      document.querySelectorAll('.color-btn').forEach(btn => {
-        btn.addEventListener('click', () => selectColor(btn.dataset.color));
-      });
-
-      document.getElementById('cancelDeleteBtn').addEventListener('click', closeConfirmModal);
-      document.getElementById('confirmDeleteBtn').addEventListener('click', confirmDeleteHabit);
-
-      // SQL Modal
-      const sqlModal = document.getElementById('sqlModal');
-      document.getElementById('openSqlModalBtn').addEventListener('click', () => sqlModal.classList.replace('hidden', 'flex'));
-      document.getElementById('closeSqlModalBtn').addEventListener('click', () => sqlModal.classList.replace('flex', 'hidden'));
-
-      document.getElementById('copySqlBtn').addEventListener('click', () => {
-        const sqlText = document.getElementById('sqlSchemaCode').textContent;
-        const ta = document.createElement('textarea');
-        ta.value = sqlText;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        showToast('Skema SQL disalin ke clipboard');
+      // Redraw grafik saat ukuran layar berubah
+      window.addEventListener("resize", () => {
+        clearTimeout(window.__habitResizeTimer);
+        window.__habitResizeTimer = setTimeout(() => {
+          renderQuickCharts();
+          if (state.activeTab === "analytics") renderAnalytics();
+        }, 150);
       });
     });
   </script>
