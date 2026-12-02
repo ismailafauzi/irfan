@@ -11,6 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Google Fonts: Amiri & Scheherazade New untuk teks Arab -->
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet" />
   <!-- Supabase JS v2 -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- Lucide Icons -->
@@ -46,10 +48,18 @@
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
     }
+    .font-arabic {
+      font-family: 'Amiri', serif;
+      line-height: 2.1;
+    }
     .progress-ring-circle {
       transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1);
       transform: rotate(-90deg);
       transform-origin: 50% 50%;
+    }
+    /* Pastikan canvas confetti tidak pernah menghalangi klik */
+    canvas {
+      max-width: 100%;
     }
   </style>
 </head>
@@ -108,34 +118,55 @@
   <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
 
     <!-- Hero Greeting & Gamification XP Bar -->
-    <section class="bg-white/80 dark:bg-slate-900/80 glass-card border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-5">
-      <div>
-        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 text-xs font-semibold mb-2">
-          <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
-          <span id="todayDateText">Memuat tanggal...</span>
+    <section class="bg-white/80 dark:bg-slate-900/80 glass-card border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-5 sm:p-6 shadow-sm space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div>
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 text-xs font-semibold mb-2">
+            <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+            <span id="todayDateText">Memuat tanggal...</span>
+          </div>
+          <p class="text-sm sm:text-base font-bold text-emerald-700 dark:text-emerald-400">Assalamu'alaikum warahmatullahi wabarakatuh</p>
+          <h2 id="greetingText" class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">Selamat Datang! 👋</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Konsistensi kecil setiap hari menghasilkan perubahan besar.</p>
         </div>
-        <h2 id="greetingText" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Selamat Datang! 👋</h2>
-        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Konsistensi kecil setiap hari menghasilkan perubahan besar.</p>
+
+        <!-- Gamification Level Card -->
+        <div class="bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 min-w-[260px] sm:min-w-[300px]">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-sm">
+                <i data-lucide="trophy" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <p class="text-xs font-bold text-slate-800 dark:text-slate-200">Level <span id="xpLevel">1</span></p>
+                <p id="xpRankTitle" class="text-[11px] text-slate-500 dark:text-slate-400">Pemula Konsisten</p>
+              </div>
+            </div>
+            <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400"><span id="xpCurrent">0</span> XP</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="xpProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1.5 text-right">+10 XP setiap habit selesai</p>
+        </div>
       </div>
 
-      <!-- Gamification Level Card -->
-      <div class="bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 min-w-[260px] sm:min-w-[300px]">
-        <div class="flex items-center justify-between mb-2">
-          <div class="flex items-center gap-2">
-            <div class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-sm">
-              <i data-lucide="trophy" class="w-4 h-4"></i>
-            </div>
-            <div>
-              <p class="text-xs font-bold text-slate-800 dark:text-slate-200">Level <span id="xpLevel">1</span></p>
-              <p id="xpRankTitle" class="text-[11px] text-slate-500 dark:text-slate-400">Pemula Konsisten</p>
-            </div>
+      <!-- Kartu Motivasi Harian: Ayat Al-Qur'an & Hadits Nabi -->
+      <div class="bg-gradient-to-br from-emerald-50/90 via-white to-indigo-50/70 dark:from-emerald-950/35 dark:via-slate-900/90 dark:to-indigo-950/35 border border-emerald-200/70 dark:border-emerald-800/50 rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="inline-flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white" id="motivationTypeBadge">Ayat Al-Qur'an</span>
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Motivasi Harian</span>
           </div>
-          <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400"><span id="xpCurrent">0</span> XP</span>
+          <button id="nextMotivationBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition shadow-2xs">
+            <i data-lucide="shuffle" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"></i>
+            <span>Ganti Kutipan</span>
+          </button>
         </div>
-        <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-          <div id="xpProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
-        </div>
-        <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1.5 text-right">+10 XP setiap habit selesai</p>
+
+        <p id="motivationArabic" dir="rtl" class="font-arabic text-xl sm:text-2xl text-slate-900 dark:text-slate-100 text-right mb-2.5"></p>
+        <p id="motivationTranslation" class="text-sm font-medium text-slate-700 dark:text-slate-200 leading-relaxed"></p>
+        <p id="motivationSource" class="text-xs font-bold text-emerald-700 dark:text-emerald-400 mt-2"></p>
       </div>
     </section>
 
@@ -229,20 +260,76 @@
       </div>
 
       <!-- TAB 1: HARI INI -->
-      <div id="tab-today" class="p-4 sm:p-6 space-y-4">
+      <div id="tab-today" class="p-4 sm:p-6 space-y-6">
         <!-- Filter Kategori -->
         <div id="categoryFilters" class="flex items-center gap-2 overflow-x-auto pb-1">
-          <button data-cat="Semua" class="cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition flex-shrink-0">Semua</button>
-          <button data-cat="Ibadah" class="cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex-shrink-0">Ibadah</button>
-          <button data-cat="Kesehatan" class="cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex-shrink-0">Kesehatan</button>
-          <button data-cat="Produktivitas" class="cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex-shrink-0">Produktivitas</button>
-          <button data-cat="Belajar" class="cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex-shrink-0">Belajar</button>
-          <button data-cat="Keuangan" class="cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex-shrink-0">Keuangan</button>
+          <!-- Diisi dinamis oleh JS -->
         </div>
 
-        <!-- Daftar Habit -->
+        <!-- Daftar Habit Utama -->
         <div id="checklistContainer" class="space-y-3">
           <!-- Diisi oleh JS -->
+        </div>
+
+        <!-- Bagian Ringkas "Hari Ini Ngapain Aja" dengan Tanda (+) / Centang -->
+        <div class="bg-slate-50/90 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold flex items-center gap-2">
+                <i data-lucide="list-plus" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+                <span>Hari Ini Ngapain Aja</span>
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Klik tanda <strong>+</strong> untuk menandai selesai, atau klik <strong>✓</strong> untuk membatalkan</p>
+            </div>
+            <span id="todayPlusSummary" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">0/0</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Belum Dikerjakan: Tanda (+) -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5">
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Rencana Hari Ini (+)</span>
+                <span id="plusTodoCount" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300">0</span>
+              </div>
+              <div id="todayPlusTodoList" class="space-y-2">
+                <!-- Diisi oleh JS -->
+              </div>
+            </div>
+
+            <!-- Sudah Dikerjakan: Tanda (✓) -->
+            <div class="bg-white dark:bg-slate-900 border border-emerald-200/80 dark:border-emerald-900/50 rounded-2xl p-3.5">
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400">Sudah Dilakukan (✓)</span>
+                <span id="plusDoneCount" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">0</span>
+              </div>
+              <div id="todayPlusDoneList" class="space-y-2">
+                <!-- Diisi oleh JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ringkasan Grafik Langsung di Tab Hari Ini -->
+        <div class="pt-4 border-t border-slate-200/80 dark:border-slate-800/80 grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-slate-50/80 dark:bg-slate-950/50 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Grafik Penyelesaian 7 Hari Terakhir</h3>
+              <span class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">Real-time</span>
+            </div>
+            <div class="h-48 w-full">
+              <canvas id="quickTrendChart"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-slate-50/80 dark:bg-slate-950/50 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Per Hari Ngapain Aja (Hari Ini)</h3>
+              <span id="quickTodaySummary" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">0 selesai</span>
+            </div>
+            <div class="h-48 w-full">
+              <canvas id="quickTodayCategoryChart"></canvas>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -262,22 +349,95 @@
 
       <!-- TAB 3: ANALITIK -->
       <div id="tab-analytics" class="hidden p-4 sm:p-6 space-y-6">
+        <!-- Baris 1: Grafik Tren Harian (7 / 14 Hari) + Grafik Performa per Kategori -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <!-- Chart.js Line/Bar Chart -->
           <div class="lg:col-span-2 bg-slate-50/70 dark:bg-slate-950/50 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
-            <h3 class="text-sm font-bold mb-1">Tren Penyelesaian 7 Hari Terakhir</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Jumlah habit yang berhasil diselesaikan per hari</p>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="text-sm font-bold">Tren Penyelesaian Harian</h3>
+                <p id="trendSubtitle" class="text-xs text-slate-500 dark:text-slate-400">Jumlah habit selesai & persentase 7 hari terakhir</p>
+              </div>
+              <div class="inline-flex rounded-xl bg-slate-200/80 dark:bg-slate-800 p-1 text-xs font-semibold">
+                <button type="button" data-range="7" class="range-btn px-3 py-1 rounded-lg bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition">7 Hari</button>
+                <button type="button" data-range="14" class="range-btn px-3 py-1 rounded-lg text-slate-600 dark:text-slate-300 transition">14 Hari</button>
+              </div>
+            </div>
             <div class="h-64 w-full">
               <canvas id="weeklyChart"></canvas>
             </div>
           </div>
 
-          <!-- Performa Per Kategori -->
           <div class="bg-slate-50/70 dark:bg-slate-950/50 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col">
-            <h3 class="text-sm font-bold mb-1">Performa Kategori</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Distribusi penyelesaian minggu ini</p>
-            <div id="categoryAnalyticsList" class="space-y-3.5 flex-1">
+            <h3 class="text-sm font-bold mb-1">Performa per Kategori</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Distribusi penyelesaian pada rentang terpilih</p>
+            <div class="h-44 w-full mb-3">
+              <canvas id="categoryChart"></canvas>
+            </div>
+            <div id="categoryAnalyticsList" class="space-y-2.5 overflow-y-auto max-h-40 pr-1">
               <!-- Diisi oleh JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Baris 2: Per Hari Ngapain Aja (Daily Activity Breakdown) -->
+        <div class="bg-slate-50/70 dark:bg-slate-950/50 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800 pb-4">
+            <div>
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-100/80 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold mb-1">
+                <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+                <span>Rincian Aktivitas Harian</span>
+              </div>
+              <h3 class="text-base sm:text-lg font-extrabold">Per Hari Ngapain Aja?</h3>
+              <p id="dailyBreakdownSubtitle" class="text-xs text-slate-500 dark:text-slate-400">Pilih tanggal untuk melihat daftar habit yang dilakukan maupun yang terlewat</p>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <label for="dailyBreakdownDateSelect" class="text-xs font-semibold text-slate-600 dark:text-slate-300">Tanggal:</label>
+              <select id="dailyBreakdownDateSelect" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-indigo-500">
+                <!-- Diisi 7 hari terakhir oleh JS -->
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Grafik Komposisi Harian -->
+            <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Komposisi Kategori Hari Ini</h4>
+                <span id="dailyBreakdownSummaryBadge" class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">0/0 selesai</span>
+              </div>
+              <div class="h-52 w-full">
+                <canvas id="dailyBreakdownChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Daftar Sudah Dilakukan & Belum Dilakukan (Ringkas) -->
+            <div class="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-white dark:bg-slate-900 border border-emerald-200/70 dark:border-emerald-900/50 rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    Sudah Dilakukan (✓)
+                  </span>
+                  <span id="dailyDoneCount" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">0</span>
+                </div>
+                <div id="dailyDoneList" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                  <!-- Diisi oleh JS -->
+                </div>
+              </div>
+
+              <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300">
+                    <i data-lucide="plus-circle" class="w-4 h-4 text-amber-500"></i>
+                    Belum Dilakukan (+)
+                  </span>
+                  <span id="dailyPendingCount" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">0</span>
+                </div>
+                <div id="dailyPendingList" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                  <!-- Diisi oleh JS -->
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -304,20 +464,22 @@
             <label class="block text-xs font-semibold mb-1.5 text-slate-600 dark:text-slate-300">Ikon</label>
             <select id="habitEmojiInput" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-lg text-center outline-none focus:ring-2 focus:ring-indigo-500">
               <option value="✨">✨</option>
+              <option value="🤲">🤲</option>
+              <option value="🕌">🕌</option>
               <option value="💧">💧</option>
               <option value="📖">📖</option>
               <option value="🏃">🏃</option>
-              <option value="🤲">🤲</option>
               <option value="💻">💻</option>
               <option value="💰">💰</option>
               <option value="🥗">🥗</option>
               <option value="😴">😴</option>
               <option value="🧘">🧘</option>
+              <option value="📌">📌</option>
             </select>
           </div>
           <div class="flex-1">
             <label for="habitNameInput" class="block text-xs font-semibold mb-1.5 text-slate-600 dark:text-slate-300">Nama Habit</label>
-            <input id="habitNameInput" type="text" required placeholder="Contoh: Baca Al-Qur'an, Jogging" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            <input id="habitNameInput" type="text" required placeholder="Contoh: Sholat Dhuha, Tilawah, Jogging" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
           </div>
         </div>
 
@@ -330,6 +492,7 @@
               <option value="Produktivitas">Produktivitas</option>
               <option value="Belajar">Belajar</option>
               <option value="Keuangan">Keuangan</option>
+              <option value="Lainnya">Lainnya</option>
             </select>
           </div>
           <div>
@@ -339,6 +502,15 @@
               <option value="5">5x Seminggu</option>
               <option value="3">3x Seminggu</option>
             </select>
+          </div>
+        </div>
+
+        <!-- Tambah Kategori Kustom (Opsional) -->
+        <div class="bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3">
+          <label for="customCategoryInput" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Atau Tambah Kategori Baru (Opsional)</label>
+          <div class="flex gap-2">
+            <input id="customCategoryInput" type="text" placeholder="Contoh: Keluarga, Hobi" class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button id="addCustomCategoryBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white text-xs font-semibold transition">Tambah</button>
           </div>
         </div>
 
@@ -421,7 +593,7 @@ CREATE TABLE IF NOT EXISTS habit_logs (
   </div>
 
   <!-- TOAST NOTIFICATION -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-xl">
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden pointer-events-none items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-xl">
     <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
     <span id="toastMessage"></span>
   </div>
@@ -436,50 +608,200 @@ CREATE TABLE IF NOT EXISTS habit_logs (
     const LOCAL_KEYS = {
       HABITS: 'habitku_habits_v2',
       LOGS: 'habitku_logs_v2',
-      THEME: 'habitku_theme_v2'
+      THEME: 'habitku_theme_v2',
+      CUSTOM_CATS: 'habitku_custom_cats_v2'
     };
 
+    const DEFAULT_CATEGORIES = ['Ibadah', 'Kesehatan', 'Produktivitas', 'Belajar', 'Keuangan', 'Lainnya'];
+
+    const DAILY_MOTIVATIONS = [
+      {
+        type: "Ayat Al-Qur'an",
+        arabic: "إِنَّ اللَّهَ لَا يُغَيِّرُ مَا بِقَوْمٍ حَتَّىٰ يُغَيِّرُوا مَا بِأَنْفُسِهِمْ",
+        translation: "“Sesungguhnya Allah tidak akan mengubah keadaan suatu kaum sebelum mereka mengubah keadaan diri mereka sendiri.”",
+        source: "QS. Ar-Ra'd [13]: 11"
+      },
+      {
+        type: "Hadits Nabi ﷺ",
+        arabic: "أَحَبُّ الْأَعْمَالِ إِلَى اللَّهِ تَعَالَى أَدْوَمُهَا وَإِنْ قَلَّ",
+        translation: "“Amalan yang paling dicintai oleh Allah Ta'ala adalah amalan yang terus-menerus (istiqamah) meskipun sedikit.”",
+        source: "HR. Muslim & Bukhari"
+      },
+      {
+        type: "Ayat Al-Qur'an",
+        arabic: "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا",
+        translation: "“Maka sesungguhnya beserta kesulitan ada kemudahan, sesungguhnya beserta kesulitan itu ada kemudahan.”",
+        source: "QS. Asy-Syarh [94]: 5–6"
+      },
+      {
+        type: "Hadits Nabi ﷺ",
+        arabic: "احْرِصْ عَلَى مَا يَنْفَعُكَ وَاسْتَعِنْ بِاللَّهِ وَلَا تَعْجَزْ",
+        translation: "“Bersungguh-sungguhlah terhadap apa yang bermanfaat bagimu, mohonlah pertolongan kepada Allah, dan janganlah bersikap lemah.”",
+        source: "HR. Muslim"
+      },
+      {
+        type: "Ayat Al-Qur'an",
+        arabic: "وَقُلِ اعْمَلُوا فَسَيَرَى اللَّهُ عَمَلَكُمْ وَرَسُولُهُ وَالْمُؤْمِنُونَ",
+        translation: "“Dan katakanlah: Bekerjalah kamu, maka Allah dan Rasul-Nya serta orang-orang mukmin akan melihat pekerjaanmu itu.”",
+        source: "QS. At-Taubah [9]: 105"
+      },
+      {
+        type: "Hadits Nabi ﷺ",
+        arabic: "مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ",
+        translation: "“Barang siapa menempuh suatu jalan untuk mencari ilmu, maka Allah akan memudahkan baginya jalan menuju surga.”",
+        source: "HR. Muslim"
+      }
+    ];
+
     const COLOR_MAP = {
-      indigo: { bg: 'bg-indigo-500', soft: 'bg-indigo-50 dark:bg-indigo-950/50', text: 'text-indigo-600 dark:text-indigo-400', ring: 'ring-indigo-500' },
-      emerald: { bg: 'bg-emerald-500', soft: 'bg-emerald-50 dark:bg-emerald-950/50', text: 'text-emerald-600 dark:text-emerald-400', ring: 'ring-emerald-500' },
-      amber: { bg: 'bg-amber-500', soft: 'bg-amber-50 dark:bg-amber-950/50', text: 'text-amber-600 dark:text-amber-400', ring: 'ring-amber-500' },
-      rose: { bg: 'bg-rose-500', soft: 'bg-rose-50 dark:bg-rose-950/50', text: 'text-rose-600 dark:text-rose-400', ring: 'ring-rose-500' },
-      sky: { bg: 'bg-sky-500', soft: 'bg-sky-50 dark:bg-sky-950/50', text: 'text-sky-600 dark:text-sky-400', ring: 'ring-sky-500' },
-      violet: { bg: 'bg-violet-500', soft: 'bg-violet-50 dark:bg-violet-950/50', text: 'text-violet-600 dark:text-violet-400', ring: 'ring-violet-500' }
+      indigo: { bg: 'bg-indigo-500', hex: '#6366f1', soft: 'bg-indigo-50 dark:bg-indigo-950/50', text: 'text-indigo-600 dark:text-indigo-400', ring: 'ring-indigo-500' },
+      emerald: { bg: 'bg-emerald-500', hex: '#10b981', soft: 'bg-emerald-50 dark:bg-emerald-950/50', text: 'text-emerald-600 dark:text-emerald-400', ring: 'ring-emerald-500' },
+      amber: { bg: 'bg-amber-500', hex: '#f59e0b', soft: 'bg-amber-50 dark:bg-amber-950/50', text: 'text-amber-600 dark:text-amber-400', ring: 'ring-amber-500' },
+      rose: { bg: 'bg-rose-500', hex: '#f43f5e', soft: 'bg-rose-50 dark:bg-rose-950/50', text: 'text-rose-600 dark:text-rose-400', ring: 'ring-rose-500' },
+      sky: { bg: 'bg-sky-500', hex: '#0ea5e9', soft: 'bg-sky-50 dark:bg-sky-950/50', text: 'text-sky-600 dark:text-sky-400', ring: 'ring-sky-500' },
+      violet: { bg: 'bg-violet-500', hex: '#8b5cf6', soft: 'bg-violet-50 dark:bg-violet-950/50', text: 'text-violet-600 dark:text-violet-400', ring: 'ring-violet-500' }
     };
 
     let state = {
       habits: [],
       logs: {}, // { habitId: ["YYYY-MM-DD", ...] }
+      customCategories: [],
       activeTab: 'today',
       selectedCategory: 'Semua',
+      trendRangeDays: 7,
+      selectedBreakdownDate: null,
       deleteTargetId: null,
       isOnline: false,
       supabaseClient: null,
       chartInstance: null,
+      categoryChartInstance: null,
+      dailyBreakdownChartInstance: null,
+      quickTrendChartInstance: null,
+      quickTodayCategoryChartInstance: null,
+      motivationOffset: 0,
       confettiFiredToday: false
     };
 
     // ==========================================
-    // 2. UTILITAS TANGGAL & SAPAAN
+    // 2. UTILITAS TANGGAL, SAPAAN & MOTIVASI
     // ==========================================
-    function getTodayISO() {
-      const now = new Date();
-      const offset = now.getTimezoneOffset() * 60000;
-      return new Date(now.getTime() - offset).toISOString().split('T')[0];
+    function getDailyMotivationIndex() {
+      const todayStr = getTodayISO();
+      let hash = 0;
+      for (let i = 0; i < todayStr.length; i++) {
+        hash = (hash * 31 + todayStr.charCodeAt(i)) >>> 0;
+      }
+      return (hash + state.motivationOffset) % DAILY_MOTIVATIONS.length;
     }
 
-    function getLast7Days() {
+    function renderDailyMotivation() {
+      const item = DAILY_MOTIVATIONS[getDailyMotivationIndex()];
+      document.getElementById('motivationTypeBadge').textContent = item.type;
+      document.getElementById('motivationArabic').textContent = item.arabic;
+      document.getElementById('motivationTranslation').textContent = item.translation;
+      document.getElementById('motivationSource').textContent = item.source;
+    }
+
+    function updateGreetingAndDate() {
+      const now = new Date();
+      const hour = now.getHours();
+      let timeGreeting = 'Selamat Pagi';
+      if (hour >= 11 && hour < 15) timeGreeting = 'Selamat Siang';
+      else if (hour >= 15 && hour < 18) timeGreeting = 'Selamat Sore';
+      else if (hour >= 18 || hour < 4) timeGreeting = 'Selamat Malam';
+
+      document.getElementById('greetingText').textContent = `${timeGreeting}, Pejuang Kebaikan! ✨`;
+      document.getElementById('todayDateText').textContent = now.toLocaleDateString('id-ID', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+      renderDailyMotivation();
+    }
+
+    function updateStatusBadge(isOnline) {
+      state.isOnline = isOnline;
+      const badge = document.getElementById('statusBadge');
+      if (isOnline) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Supabase Aktif`;
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>LocalStorage`;
+      }
+    }
+
+    function calculateStreaks(habitId) {
+      const logs = Array.from(new Set(state.logs[habitId] || [])).sort();
+      if (logs.length === 0) return { current: 0, best: 0 };
+
+      let best = 1;
+      let temp = 1;
+      for (let i = 1; i < logs.length; i++) {
+        const prev = new Date(logs[i - 1] + 'T00:00:00');
+        const curr = new Date(logs[i] + 'T00:00:00');
+        const diffDays = Math.round((curr - prev) / (1000 * 60 * 60 * 24));
+        if (diffDays === 1) {
+          temp++;
+          if (temp > best) best = temp;
+        } else {
+          temp = 1;
+        }
+      }
+
+      const today = new Date(getTodayISO() + 'T00:00:00');
+      const yesterday = new Date(today);
+      yesterday.setDate(yesterday.getDate() - 1);
+
+      const logSet = new Set(logs);
+      let current = 0;
+      let cursor = null;
+
+      if (logSet.has(formatDateToISO(today))) {
+        cursor = today;
+      } else if (logSet.has(formatDateToISO(yesterday))) {
+        cursor = yesterday;
+      }
+
+      while (cursor && logSet.has(formatDateToISO(cursor))) {
+        current++;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+
+      return { current, best: Math.max(best, current) };
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.replace('hidden', 'flex');
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => {
+        toast.classList.replace('flex', 'hidden');
+      }, 2800);
+    }
+
+    function formatDateToISO(dateObj) {
+      const offset = dateObj.getTimezoneOffset() * 60000;
+      return new Date(dateObj.getTime() - offset).toISOString().split('T')[0];
+    }
+
+    function getTodayISO() {
+      return formatDateToISO(new Date());
+    }
+
+    function getLastNDays(n) {
       const days = [];
       const dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-      for (let i = 6; i >= 0; i--) {
+      for (let i = n - 1; i >= 0; i--) {
         const d = new Date();
         d.setDate(d.getDate() - i);
-        const offset = d.getTimezoneOffset() * 60000;
-        const iso = new Date(d.getTime() - offset).toISOString().split('T')[0];
+        const iso = formatDateToISO(d);
         days.push({
           iso,
           label: dayNames[d.getDay()],
+          fullDateLabel: d.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' }),
           dateNum: d.getDate(),
           isToday: i === 0
         });
@@ -487,117 +809,99 @@ CREATE TABLE IF NOT EXISTS habit_logs (
       return days;
     }
 
-    function updateGreetingAndDate() {
-      const hour = new Date().getHours();
-      let greeting = 'Selamat Malam 🌙';
-      if (hour >= 4 && hour < 11) greeting = 'Selamat Pagi ☀️';
-      else if (hour >= 11 && hour < 15) greeting = 'Selamat Siang 🌤️';
-      else if (hour >= 15 && hour < 18) greeting = 'Selamat Sore 🌇';
-
-      document.getElementById('greetingText').textContent = greeting;
-      const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
-      document.getElementById('todayDateText').textContent = new Date().toLocaleDateString('id-ID', options);
+    function getLast7Days() {
+      return getLastNDays(7);
     }
 
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      document.getElementById('toastMessage').textContent = msg;
-      toast.classList.remove('hidden');
-      toast.classList.add('flex');
-      lucide.createIcons();
-      clearTimeout(window.toastTimer);
-      window.toastTimer = setTimeout(() => {
-        toast.classList.add('hidden');
-        toast.classList.remove('flex');
-      }, 2800);
+    function getAllCategories() {
+      const merged = [...DEFAULT_CATEGORIES];
+      state.customCategories.forEach(cat => {
+        if (!merged.includes(cat)) merged.push(cat);
+      });
+      state.habits.forEach(h => {
+        if (h.category && !merged.includes(h.category)) merged.push(h.category);
+      });
+      return merged;
     }
 
-    // ==========================================
-    // 3. KALKULASI STREAK & GAMIFIKASI
-    // ==========================================
-    function calculateStreaks(habitId) {
-      const dates = state.logs[habitId] || [];
-      if (dates.length === 0) return { current: 0, best: 0 };
+    function renderCategoryControls() {
+      const categories = getAllCategories();
+      const filterContainer = document.getElementById('categoryFilters');
+      const selectEl = document.getElementById('habitCategoryInput');
+      const currentSelectVal = selectEl.value;
 
-      const dateSet = new Set(dates);
-      const today = getTodayISO();
-      let current = 0;
-
-      let checkDate = new Date();
-      if (!dateSet.has(today)) {
-        checkDate.setDate(checkDate.getDate() - 1);
+      if (!categories.includes(state.selectedCategory) && state.selectedCategory !== 'Semua') {
+        state.selectedCategory = 'Semua';
       }
 
-      while (true) {
-        const offset = checkDate.getTimezoneOffset() * 60000;
-        const iso = new Date(checkDate.getTime() - offset).toISOString().split('T')[0];
-        if (dateSet.has(iso)) {
-          current++;
-          checkDate.setDate(checkDate.getDate() - 1);
-        } else {
-          break;
-        }
-      }
+      const allFilterList = ['Semua', ...categories];
+      filterContainer.innerHTML = allFilterList.map(cat => {
+        const active = state.selectedCategory === cat;
+        return `<button data-cat="${cat}" class="cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition flex-shrink-0 ${active ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}">${cat}</button>`;
+      }).join('');
 
-      const sorted = [...dateSet].sort();
-      let best = 0;
-      let temp = 0;
-      let prevTime = null;
-
-      sorted.forEach(iso => {
-        const t = new Date(iso).getTime();
-        if (prevTime !== null && Math.round((t - prevTime) / 86400000) === 1) {
-          temp++;
-        } else {
-          temp = 1;
-        }
-        if (temp > best) best = temp;
-        prevTime = t;
+      filterContainer.querySelectorAll('.cat-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedCategory = btn.dataset.cat;
+          renderCategoryControls();
+          renderTodayList();
+          lucide.createIcons();
+        });
       });
 
-      return { current, best };
+      selectEl.innerHTML = categories.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+      if (currentSelectVal && categories.includes(currentSelectVal)) {
+        selectEl.value = currentSelectVal;
+      } else if (categories.includes('Ibadah')) {
+        selectEl.value = 'Ibadah';
+      }
     }
 
-    // ==========================================
-    // 4. SUPABASE & LOCALSTORAGE FALLBACK
-    // ==========================================
     function saveToLocal() {
       localStorage.setItem(LOCAL_KEYS.HABITS, JSON.stringify(state.habits));
       localStorage.setItem(LOCAL_KEYS.LOGS, JSON.stringify(state.logs));
+      localStorage.setItem(LOCAL_KEYS.CUSTOM_CATS, JSON.stringify(state.customCategories));
     }
 
     function loadFromLocal() {
       try {
+        const customCats = JSON.parse(localStorage.getItem(LOCAL_KEYS.CUSTOM_CATS));
+        if (Array.isArray(customCats)) state.customCategories = customCats;
+
         const h = JSON.parse(localStorage.getItem(LOCAL_KEYS.HABITS));
         const l = JSON.parse(localStorage.getItem(LOCAL_KEYS.LOGS));
         if (Array.isArray(h) && h.length > 0) {
           state.habits = h;
           state.logs = l || {};
         } else {
-          // Data contoh awal jika kosong
+          // Data contoh awal mencakup Ibadah & aktivitas harian agar grafik langsung informatif
+          const days = getLast7Days();
+          const d0 = days[6].iso; // Hari ini
+          const d1 = days[5].iso; // Kemarin
+          const d2 = days[4].iso; // 2 hari lalu
+          const d3 = days[3].iso; // 3 hari lalu
+
           state.habits = [
-            { id: 'h_demo_1', name: 'Sholat Subuh Tepat Waktu', emoji: '🤲', category: 'Ibadah', color: 'emerald', target: '7' },
-            { id: 'h_demo_2', name: 'Minum Air Putih 2 Liter', emoji: '💧', category: 'Kesehatan', color: 'sky', target: '7' },
-            { id: 'h_demo_3', name: 'Membaca Buku 20 Menit', emoji: '📖', category: 'Belajar', color: 'indigo', target: '5' }
+            { id: 'h_demo_ibadah_1', name: 'Sholat 5 Waktu & Dhuha', emoji: '🤲', category: 'Ibadah', color: 'emerald', target: '7' },
+            { id: 'h_demo_ibadah_2', name: 'Tilawah Al-Qur\'an 1 Halaman', emoji: '🕌', category: 'Ibadah', color: 'violet', target: '7' },
+            { id: 'h_demo_sehat_1', name: 'Minum Air Putih 2 Liter & Jalan Pagi', emoji: '💧', category: 'Kesehatan', color: 'sky', target: '7' },
+            { id: 'h_demo_prod_1', name: 'Deep Work / Fokus Tugas Utama', emoji: '💻', category: 'Produktivitas', color: 'indigo', target: '5' },
+            { id: 'h_demo_belajar_1', name: 'Baca Buku / Catatan Materi 25 Menit', emoji: '📖', category: 'Belajar', color: 'amber', target: '5' },
+            { id: 'h_demo_keuangan_1', name: 'Catat Pengeluaran & Tabungan Harian', emoji: '💰', category: 'Keuangan', color: 'rose', target: '7' }
           ];
-          state.logs = {};
+          state.logs = {
+            h_demo_ibadah_1: [d3, d2, d1, d0],
+            h_demo_ibadah_2: [d3, d1, d0],
+            h_demo_sehat_1: [d3, d2, d1],
+            h_demo_prod_1: [d2, d1, d0],
+            h_demo_belajar_1: [d3, d1],
+            h_demo_keuangan_1: [d2, d0]
+          };
           saveToLocal();
         }
       } catch (e) {
         state.habits = [];
         state.logs = {};
-      }
-    }
-
-    function updateStatusBadge(online) {
-      const badge = document.getElementById('statusBadge');
-      state.isOnline = online;
-      if (online) {
-        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60';
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Online (Supabase)`;
-      } else {
-        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700';
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Offline (LocalStorage)`;
       }
     }
 
@@ -811,9 +1115,9 @@ CREATE TABLE IF NOT EXISTS habit_logs (
         return `
           <div class="group flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border transition-all duration-200 ${isDone ? 'bg-slate-50/70 dark:bg-slate-950/40 border-slate-200/70 dark:border-slate-800/70' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700 hover:shadow-sm'}">
             <div class="flex items-center gap-3.5 min-w-0">
-              <button onclick="toggleHabitLog('${h.id}', '${today}')" type="button" aria-label="Centang Habit"
-                class="w-8 h-8 rounded-xl flex-shrink-0 flex items-center justify-center border-2 transition-all active:scale-90 ${isDone ? `${c.bg} border-transparent text-white shadow-sm` : 'border-slate-300 dark:border-slate-700 hover:border-indigo-500'}">
-                ${isDone ? `<i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>` : ''}
+              <button data-action="toggle-log" data-habit-id="${h.id}" data-date="${today}" type="button" aria-label="${isDone ? 'Batalkan Habit' : 'Tambah Centang Habit'}"
+                class="w-9 h-9 rounded-xl flex-shrink-0 flex items-center justify-center border-2 font-bold transition-all cursor-pointer active:scale-90 ${isDone ? `${c.bg} border-transparent text-white shadow-sm` : 'border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-indigo-500 hover:text-indigo-600'}">
+                ${isDone ? `<i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>` : `<i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>`}
               </button>
 
               <div class="w-10 h-10 rounded-xl ${c.soft} flex items-center justify-center text-xl flex-shrink-0">
@@ -831,17 +1135,60 @@ CREATE TABLE IF NOT EXISTS habit_logs (
               </div>
             </div>
 
-            <div class="flex items-center gap-1 flex-shrink-0 opacity-80 group-hover:opacity-100 transition">
-              <button onclick="openEditModal('${h.id}')" type="button" title="Edit" class="p-2 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <div class="flex items-center gap-1 flex-shrink-0">
+              <button data-action="edit-habit" data-habit-id="${h.id}" type="button" title="Edit" class="p-2 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
                 <i data-lucide="pencil" class="w-4 h-4"></i>
               </button>
-              <button onclick="openConfirmModal('${h.id}')" type="button" title="Hapus" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              <button data-action="delete-habit" data-habit-id="${h.id}" type="button" title="Hapus" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
                 <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
             </div>
           </div>
         `;
       }).join('');
+
+      renderTodayPlusLists(filtered, today);
+    }
+
+    function renderTodayPlusLists(filteredHabits, todayIso) {
+      const todoContainer = document.getElementById('todayPlusTodoList');
+      const doneContainer = document.getElementById('todayPlusDoneList');
+      const summaryEl = document.getElementById('todayPlusSummary');
+      const todoCountEl = document.getElementById('plusTodoCount');
+      const doneCountEl = document.getElementById('plusDoneCount');
+
+      if (!todoContainer || !doneContainer) return;
+
+      const todoItems = filteredHabits.filter(h => !(state.logs[h.id] || []).includes(todayIso));
+      const doneItems = filteredHabits.filter(h => (state.logs[h.id] || []).includes(todayIso));
+
+      if (summaryEl) summaryEl.textContent = `${doneItems.length}/${filteredHabits.length} selesai`;
+      if (todoCountEl) todoCountEl.textContent = todoItems.length;
+      if (doneCountEl) doneCountEl.textContent = doneItems.length;
+
+      todoContainer.innerHTML = todoItems.length === 0
+        ? `<p class="text-xs text-slate-400 py-2">Semua habit sudah ditandai ✓</p>`
+        : todoItems.map(h => `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+              <span class="text-xs font-semibold truncate">${h.emoji || '✨'} ${h.name}</span>
+              <button data-action="toggle-log" data-habit-id="${h.id}" data-date="${todayIso}" type="button" title="Tandai selesai"
+                class="w-7 h-7 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center flex-shrink-0 transition cursor-pointer active:scale-90">
+                <i data-lucide="plus" class="w-4 h-4 stroke-[2.75]"></i>
+              </button>
+            </div>
+          `).join('');
+
+      doneContainer.innerHTML = doneItems.length === 0
+        ? `<p class="text-xs text-slate-400 py-2">Belum ada yang ditandai</p>`
+        : doneItems.map(h => `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50">
+              <span class="text-xs font-semibold text-emerald-800 dark:text-emerald-300 truncate">${h.emoji || '✨'} ${h.name}</span>
+              <button data-action="toggle-log" data-habit-id="${h.id}" data-date="${todayIso}" type="button" title="Batalkan centang"
+                class="w-7 h-7 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center flex-shrink-0 transition cursor-pointer active:scale-90">
+                <i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>
+              </button>
+            </div>
+          `).join('');
     }
 
     function renderWeeklyGrid() {
@@ -885,9 +1232,9 @@ CREATE TABLE IF NOT EXISTS habit_logs (
               const done = logs.includes(d.iso);
               return `
                 <td class="py-3.5 px-2 text-center">
-                  <button onclick="toggleHabitLog('${h.id}', '${d.iso}')" type="button"
-                    class="w-8 h-8 mx-auto rounded-xl flex items-center justify-center transition active:scale-90 ${done ? `${c.bg} text-white shadow-sm` : 'bg-slate-100 dark:bg-slate-800 text-transparent hover:bg-slate-200 dark:hover:bg-slate-700'}">
-                    <i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>
+                  <button data-action="toggle-log" data-habit-id="${h.id}" data-date="${d.iso}" type="button"
+                    class="w-8 h-8 mx-auto rounded-xl flex items-center justify-center transition cursor-pointer active:scale-90 ${done ? `${c.bg} text-white shadow-sm` : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'}">
+                    ${done ? `<i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>` : `<i data-lucide="plus" class="w-3.5 h-3.5"></i>`}
                   </button>
                 </td>
               `;
@@ -899,8 +1246,11 @@ CREATE TABLE IF NOT EXISTS habit_logs (
     }
 
     function renderAnalytics() {
-      const days = getLast7Days();
+      const rangeCount = state.trendRangeDays === 14 ? 14 : 7;
+      const days = getLastNDays(rangeCount);
       const labels = days.map(d => `${d.label} ${d.dateNum}`);
+      const totalHabits = state.habits.length;
+
       const dataCounts = days.map(d => {
         let count = 0;
         state.habits.forEach(h => {
@@ -909,9 +1259,13 @@ CREATE TABLE IF NOT EXISTS habit_logs (
         return count;
       });
 
+      const dataPercents = dataCounts.map(c => (totalHabits > 0 ? Math.round((c / totalHabits) * 100) : 0));
+
+      document.getElementById('trendSubtitle').textContent = `Jumlah habit selesai & persentase ${rangeCount} hari terakhir`;
+
       const ctx = document.getElementById('weeklyChart').getContext('2d');
       const isDark = document.documentElement.classList.contains('dark');
-      const gridColor = isDark ? 'rgba(148, 163, 184, 0.1)' : 'rgba(148, 163, 184, 0.2)';
+      const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.22)';
       const textColor = isDark ? '#94a3b8' : '#64748b';
 
       if (state.chartInstance) {
@@ -922,65 +1276,305 @@ CREATE TABLE IF NOT EXISTS habit_logs (
         type: 'bar',
         data: {
           labels,
-          datasets: [{
-            label: 'Habit Selesai',
-            data: dataCounts,
-            backgroundColor: 'rgba(99, 102, 241, 0.85)',
-            borderRadius: 8,
-            borderSkipped: false,
-            barThickness: 28
-          }]
+          datasets: [
+            {
+              type: 'bar',
+              label: 'Habit Selesai',
+              data: dataCounts,
+              backgroundColor: 'rgba(99, 102, 241, 0.85)',
+              borderRadius: 8,
+              borderSkipped: false,
+              barThickness: rangeCount === 14 ? 16 : 26,
+              yAxisID: 'y'
+            },
+            {
+              type: 'line',
+              label: 'Persentase (%)',
+              data: dataPercents,
+              borderColor: '#10b981',
+              backgroundColor: '#10b981',
+              borderWidth: 2.5,
+              tension: 0.35,
+              pointRadius: 3.5,
+              yAxisID: 'y1'
+            }
+          ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
           plugins: {
-            legend: { display: false }
+            legend: {
+              display: true,
+              labels: { color: textColor, boxWidth: 12, font: { size: 11 } }
+            }
           },
           scales: {
             y: {
               beginAtZero: true,
+              position: 'left',
               ticks: { stepSize: 1, color: textColor },
               grid: { color: gridColor }
             },
+            y1: {
+              beginAtZero: true,
+              max: 100,
+              position: 'right',
+              ticks: { color: '#10b981', callback: v => `${v}%` },
+              grid: { drawOnChartArea: false }
+            },
             x: {
-              ticks: { color: textColor },
+              ticks: { color: textColor, font: { size: 11 } },
               grid: { display: false }
             }
           }
         }
       });
 
-      // Performa Kategori
+      // Performa Kategori + Doughnut Chart
       const catList = document.getElementById('categoryAnalyticsList');
-      const categories = ['Ibadah', 'Kesehatan', 'Produktivitas', 'Belajar', 'Keuangan'];
-      catList.innerHTML = categories.map(cat => {
+      const categories = getAllCategories();
+      const catStats = categories.map(cat => {
         const catHabits = state.habits.filter(h => h.category === cat);
-        const possible = catHabits.length * 7;
+        const possible = catHabits.length * rangeCount;
         let done = 0;
         catHabits.forEach(h => {
           const logs = state.logs[h.id] || [];
           days.forEach(d => { if (logs.includes(d.iso)) done++; });
         });
         const pct = possible > 0 ? Math.round((done / possible) * 100) : 0;
+        return { cat, done, possible, pct };
+      });
 
-        return `
-          <div>
-            <div class="flex justify-between text-xs font-semibold mb-1">
-              <span>${cat}</span>
-              <span class="text-indigo-600 dark:text-indigo-400">${pct}%</span>
-            </div>
-            <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-              <div class="h-full bg-indigo-500 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
-            </div>
+      const catCtx = document.getElementById('categoryChart').getContext('2d');
+      if (state.categoryChartInstance) {
+        state.categoryChartInstance.destroy();
+      }
+      const palette = ['#10b981', '#0ea5e9', '#6366f1', '#f59e0b', '#f43f5e', '#8b5cf6', '#14b8a6'];
+      state.categoryChartInstance = new Chart(catCtx, {
+        type: 'doughnut',
+        data: {
+          labels: catStats.map(s => s.cat),
+          datasets: [{
+            data: catStats.map(s => s.done),
+            backgroundColor: catStats.map((_, idx) => palette[idx % palette.length]),
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: {
+              position: 'right',
+              labels: { color: textColor, boxWidth: 10, font: { size: 11 } }
+            }
+          }
+        }
+      });
+
+      catList.innerHTML = catStats.map(s => `
+        <div>
+          <div class="flex justify-between text-xs font-semibold mb-1">
+            <span>${s.cat} <span class="text-[11px] font-normal text-slate-400">(${s.done}/${s.possible})</span></span>
+            <span class="text-indigo-600 dark:text-indigo-400">${s.pct}%</span>
           </div>
-        `;
+          <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full bg-indigo-500 rounded-full transition-all duration-500" style="width: ${s.pct}%"></div>
+          </div>
+        </div>
+      `).join('');
+
+      renderDailyBreakdown();
+    }
+
+    function renderDailyBreakdown() {
+      const last7 = getLast7Days();
+      const todayIso = getTodayISO();
+      const dateSelect = document.getElementById('dailyBreakdownDateSelect');
+
+      if (!state.selectedBreakdownDate || !last7.some(d => d.iso === state.selectedBreakdownDate)) {
+        state.selectedBreakdownDate = todayIso;
+      }
+
+      dateSelect.innerHTML = [...last7].reverse().map(d => {
+        const suffix = d.isToday ? ' (Hari Ini)' : '';
+        return `<option value="${d.iso}" ${d.iso === state.selectedBreakdownDate ? 'selected' : ''}>${d.fullDateLabel}${suffix}</option>`;
       }).join('');
+
+      const activeDay = last7.find(d => d.iso === state.selectedBreakdownDate) || last7[last7.length - 1];
+      const doneHabits = [];
+      const pendingHabits = [];
+
+      state.habits.forEach(h => {
+        const isDone = (state.logs[h.id] || []).includes(activeDay.iso);
+        if (isDone) doneHabits.push(h);
+        else pendingHabits.push(h);
+      });
+
+      document.getElementById('dailyBreakdownSubtitle').textContent = `Aktivitas pada ${activeDay.fullDateLabel}: ${doneHabits.length} sudah dilakukan, ${pendingHabits.length} belum dilakukan`;
+      document.getElementById('dailyBreakdownSummaryBadge').textContent = `${doneHabits.length}/${state.habits.length} selesai`;
+      document.getElementById('dailyDoneCount').textContent = doneHabits.length;
+      document.getElementById('dailyPendingCount').textContent = pendingHabits.length;
+
+      const doneListEl = document.getElementById('dailyDoneList');
+      const pendingListEl = document.getElementById('dailyPendingList');
+
+      doneListEl.innerHTML = doneHabits.length === 0
+        ? `<p class="text-xs text-slate-400 py-2">Belum ada habit yang selesai pada tanggal ini.</p>`
+        : doneHabits.map(h => `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/25 border border-emerald-200/60 dark:border-emerald-900/40">
+              <div class="min-w-0">
+                <p class="text-xs font-bold truncate">${h.emoji || '✨'} ${h.name}</p>
+                <span class="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">${h.category}</span>
+              </div>
+              <button data-action="toggle-log" data-habit-id="${h.id}" data-date="${activeDay.iso}" type="button" title="Batalkan"
+                class="w-7 h-7 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center flex-shrink-0 transition cursor-pointer">
+                <i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>
+              </button>
+            </div>
+          `).join('');
+
+      pendingListEl.innerHTML = pendingHabits.length === 0
+        ? `<p class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold py-2">Semua habit sudah selesai ✓</p>`
+        : pendingHabits.map(h => `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950/50 border border-slate-200/70 dark:border-slate-800">
+              <div class="min-w-0">
+                <p class="text-xs font-bold truncate">${h.emoji || '✨'} ${h.name}</p>
+                <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">${h.category}</span>
+              </div>
+              <button data-action="toggle-log" data-habit-id="${h.id}" data-date="${activeDay.iso}" type="button" title="Tandai selesai"
+                class="w-7 h-7 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center flex-shrink-0 transition cursor-pointer">
+                <i data-lucide="plus" class="w-3.5 h-3.5 stroke-[2.75]"></i>
+              </button>
+            </div>
+          `).join('');
+
+      // Grafik Komposisi Kategori pada Tanggal Terpilih
+      const breakdownCtx = document.getElementById('dailyBreakdownChart');
+      if (breakdownCtx) {
+        const isDark = document.documentElement.classList.contains('dark');
+        const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.22)';
+        const textColor = isDark ? '#94a3b8' : '#64748b';
+        const categories = getAllCategories();
+        const doneByCat = categories.map(cat => doneHabits.filter(h => h.category === cat).length);
+        const palette = ['#10b981', '#0ea5e9', '#6366f1', '#f59e0b', '#f43f5e', '#8b5cf6', '#14b8a6'];
+
+        if (state.dailyBreakdownChartInstance) {
+          state.dailyBreakdownChartInstance.destroy();
+        }
+
+        state.dailyBreakdownChartInstance = new Chart(breakdownCtx.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: categories,
+            datasets: [{
+              label: 'Selesai',
+              data: doneByCat,
+              backgroundColor: categories.map((_, idx) => palette[idx % palette.length]),
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, ticks: { stepSize: 1, color: textColor }, grid: { color: gridColor } },
+              x: { ticks: { color: textColor, font: { size: 10 } }, grid: { display: false } }
+            }
+          }
+        });
+      }
+    }
+
+    function renderQuickCharts() {
+      const days = getLast7Days();
+      const todayIso = getTodayISO();
+      const labels = days.map(d => `${d.label} ${d.dateNum}`);
+      const counts = days.map(d => {
+        let c = 0;
+        state.habits.forEach(h => {
+          if ((state.logs[h.id] || []).includes(d.iso)) c++;
+        });
+        return c;
+      });
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.22)';
+      const textColor = isDark ? '#94a3b8' : '#64748b';
+
+      const quickTrendCtx = document.getElementById('quickTrendChart');
+      if (quickTrendCtx) {
+        if (state.quickTrendChartInstance) state.quickTrendChartInstance.destroy();
+        state.quickTrendChartInstance = new Chart(quickTrendCtx.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Habit Selesai',
+              data: counts,
+              backgroundColor: 'rgba(99, 102, 241, 0.85)',
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, ticks: { stepSize: 1, color: textColor }, grid: { color: gridColor } },
+              x: { ticks: { color: textColor, font: { size: 10 } }, grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      const todayDoneHabits = state.habits.filter(h => (state.logs[h.id] || []).includes(todayIso));
+      const quickTodaySummary = document.getElementById('quickTodaySummary');
+      if (quickTodaySummary) {
+        quickTodaySummary.textContent = `${todayDoneHabits.length}/${state.habits.length} selesai`;
+      }
+
+      const quickCatCtx = document.getElementById('quickTodayCategoryChart');
+      if (quickCatCtx) {
+        const categories = getAllCategories();
+        const catCounts = categories.map(cat => todayDoneHabits.filter(h => h.category === cat).length);
+        const palette = ['#10b981', '#0ea5e9', '#6366f1', '#f59e0b', '#f43f5e', '#8b5cf6', '#14b8a6'];
+
+        if (state.quickTodayCategoryChartInstance) state.quickTodayCategoryChartInstance.destroy();
+        state.quickTodayCategoryChartInstance = new Chart(quickCatCtx.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: categories,
+            datasets: [{
+              label: 'Dilakukan Hari Ini',
+              data: catCounts,
+              backgroundColor: categories.map((_, idx) => palette[idx % palette.length]),
+              borderRadius: 6
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { beginAtZero: true, ticks: { stepSize: 1, color: textColor }, grid: { color: gridColor } },
+              y: { ticks: { color: textColor, font: { size: 10 } }, grid: { display: false } }
+            }
+          }
+        });
+      }
     }
 
     function renderAll() {
+      renderCategoryControls();
       renderStatsAndGamification();
       renderTodayList();
+      renderQuickCharts();
       renderWeeklyGrid();
       if (state.activeTab === 'analytics') renderAnalytics();
       lucide.createIcons();
@@ -1043,14 +1637,60 @@ CREATE TABLE IF NOT EXISTS habit_logs (
       }
 
       updateGreetingAndDate();
+      renderCategoryControls();
       lucide.createIcons();
       initData();
+
+      // Tombol Ganti Kutipan Motivasi
+      document.getElementById('nextMotivationBtn').addEventListener('click', () => {
+        state.motivationOffset = (state.motivationOffset + 1) % DAILY_MOTIVATIONS.length;
+        renderDailyMotivation();
+        lucide.createIcons();
+      });
 
       // Theme Toggle
       document.getElementById('themeToggleBtn').addEventListener('click', () => {
         const isDark = document.documentElement.classList.toggle('dark');
         localStorage.setItem(LOCAL_KEYS.THEME, isDark ? 'dark' : 'light');
-        if (state.activeTab === 'analytics') renderAnalytics();
+        renderAll();
+      });
+
+      // Tambah Kategori Kustom
+      document.getElementById('addCustomCategoryBtn').addEventListener('click', () => {
+        const input = document.getElementById('customCategoryInput');
+        const newCat = input.value.trim();
+        if (!newCat) return;
+        const exists = getAllCategories().some(c => c.toLowerCase() === newCat.toLowerCase());
+        if (!exists) {
+          state.customCategories.push(newCat);
+          saveToLocal();
+          renderCategoryControls();
+          lucide.createIcons();
+        }
+        const matched = getAllCategories().find(c => c.toLowerCase() === newCat.toLowerCase()) || newCat;
+        document.getElementById('habitCategoryInput').value = matched;
+        input.value = '';
+        showToast(`Kategori "${matched}" siap digunakan`);
+      });
+
+      // Rentang Grafik 7 / 14 Hari
+      document.querySelectorAll('.range-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.trendRangeDays = Number(btn.dataset.range);
+          document.querySelectorAll('.range-btn').forEach(b => {
+            b.className = 'range-btn px-3 py-1 rounded-lg text-slate-600 dark:text-slate-300 transition';
+          });
+          btn.className = 'range-btn px-3 py-1 rounded-lg bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition';
+          renderAnalytics();
+          lucide.createIcons();
+        });
+      });
+
+      // Filter Tanggal Breakdown Harian
+      document.getElementById('dailyBreakdownDateSelect').addEventListener('change', (e) => {
+        state.selectedBreakdownDate = e.target.value;
+        renderDailyBreakdown();
+        lucide.createIcons();
       });
 
       // Tabs Navigation
@@ -1092,6 +1732,27 @@ CREATE TABLE IF NOT EXISTS habit_logs (
       document.getElementById('closeHabitModalBtn').addEventListener('click', closeHabitModal);
       document.getElementById('cancelHabitBtn').addEventListener('click', closeHabitModal);
       document.getElementById('habitForm').addEventListener('submit', saveHabit);
+
+      // Event Delegation untuk tombol aksi dinamis (+ / ✓ / Edit / Hapus) agar selalu responsif
+      document.addEventListener('click', (e) => {
+        const actionBtn = e.target.closest('[data-action]');
+        if (!actionBtn) return;
+
+        const action = actionBtn.dataset.action;
+        const habitId = actionBtn.dataset.habitId;
+        const dateIso = actionBtn.dataset.date;
+
+        if (action === 'toggle-log' && habitId && dateIso) {
+          e.preventDefault();
+          toggleHabitLog(habitId, dateIso);
+        } else if (action === 'edit-habit' && habitId) {
+          e.preventDefault();
+          openEditModal(habitId);
+        } else if (action === 'delete-habit' && habitId) {
+          e.preventDefault();
+          openConfirmModal(habitId);
+        }
+      });
 
       document.querySelectorAll('.color-btn').forEach(btn => {
         btn.addEventListener('click', () => selectColor(btn.dataset.color));
